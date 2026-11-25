@@ -26,10 +26,37 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    function validName(n) {
+      return n is string && n.size() >= 1 && n.size() <= 20;
+    }
+
+    // 팀원 명단: 팀장이 앱에서 '가입 신청'을 승인할 때만 새로 추가 (고치기·지우기는 콘솔에서)
     match /members/{email} {
       allow read: if isAdmin()
         || (isSignedIn() && request.auth.token.email == email);
-      allow write: if false;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name'])
+        && validName(request.resource.data.name);
+      allow update, delete: if false;
+    }
+
+    // 가입 신청: 로그인한 사람이 자기 이메일로만 신청. 팀장은 읽고 승인(삭제)하거나 거절(삭제)
+    match /joinRequests/{email} {
+      function validRequest() {
+        let d = request.resource.data;
+        return request.auth.token.email_verified == true
+          && request.auth.token.email == email
+          && d.keys().hasOnly(['email', 'name', 'uid', 'requestedAt'])
+          && d.email == email
+          && d.uid == request.auth.uid
+          && validName(d.name)
+          && d.requestedAt == request.time
+          && !exists(/databases/$(database)/documents/members/$(email));
+      }
+
+      allow create, update: if isSignedIn() && validRequest();
+      allow read, delete: if isAdmin()
+        || (isSignedIn() && request.auth.token.email == email);
     }
 
     match /reports/{reportId} {

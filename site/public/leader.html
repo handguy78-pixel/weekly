@@ -75,6 +75,11 @@ tr.issue td.iss{background:#FFF8E6}
 .mx .rate{font-weight:700}
 .legend{font-size:13px;color:var(--sub);margin-top:10px}
 .hidden{display:none!important}
+.joins{margin-bottom:18px;border-color:#CFC4FB;background:#FBFAFF}
+.jrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.jrow input{font:inherit;font-weight:700;width:150px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.jrow .em{color:var(--sub);font-size:14px}.jrow .tm{color:var(--sub);font-size:13px}
+.jrow .btn{padding:8px 14px}
 @media(max-width:860px){.stats,.kpis,.dgrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -86,7 +91,7 @@ tr.issue td.iss{background:#FFF8E6}
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCw_1_WHFWTysnpuvmqVHMXa8Ht-IOaSmQ",
@@ -138,11 +143,53 @@ tr.issue td.iss{background:#FFF8E6}
         el('button', { cls: 'btn soft', style: 'margin-top:14px', text: 'UID 복사', onclick: () => navigator.clipboard.writeText(user.uid).then(() => toast('UID를 복사했어요')) })]));
       return;
     }
-    renderShell(); await loadWeek(week);
+    renderShell(); await Promise.all([loadJoins(), loadWeek(week)]);
   });
+
+  // ---------- 팀원 가입 신청: 승인하면 members에 추가, 거절하면 신청만 지워요 ----------
+  async function loadJoins() {
+    const box = $('joinBox'); box.innerHTML = '';
+    let reqs = [];
+    try { reqs = (await getDocs(collection(db, 'joinRequests'))).docs.map(d => d.data()); }
+    catch (e) { console.error(e); box.append(el('div', { cls: 'card empty', text: '가입 신청을 불러오지 못했어요 (' + (e.code || e.message) + ')' })); return; }
+    if (!reqs.length) return;
+    reqs.sort((a, b) => ((a.requestedAt && a.requestedAt.toMillis()) || 0) - ((b.requestedAt && b.requestedAt.toMillis()) || 0));
+    const list = el('div', {});
+    reqs.forEach(r => {
+      const name = el('input', { maxlength: 20, value: r.name || '', title: '승인 전에 이름을 고칠 수 있어요' });
+      list.append(el('div', { cls: 'jrow' }, [
+        name,
+        el('span', { cls: 'em', text: r.email }),
+        el('span', { cls: 'tm', text: r.requestedAt && r.requestedAt.toDate ? r.requestedAt.toDate().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 신청' : '' }),
+        el('span', { cls: 'sp' }),
+        el('button', { cls: 'btn', text: '승인', onclick: () => approve(r.email, name.value.trim()) }),
+        el('button', { cls: 'btn ghost', text: '거절', onclick: () => reject(r.email, r.name) })]));
+    });
+    box.append(el('div', { cls: 'card joins' }, [
+      el('h3', { text: '팀원 가입 신청 ' + reqs.length + '건' }),
+      el('p', { cls: 'sub', text: '승인하면 팀원 명단(members)에 들어가요. 이름은 보고에 그대로 쓰이니 필요하면 고친 뒤 승인하세요.' }),
+      list]));
+  }
+  async function approve(email, name) {
+    if (!name) { toast('이름을 적어 주세요'); return; }
+    try {
+      const b = writeBatch(db);
+      b.set(doc(db, 'members', email), { name });
+      b.delete(doc(db, 'joinRequests', email));
+      await b.commit();
+      toast(name + ' 님을 팀원으로 등록했어요');
+      await Promise.all([loadJoins(), loadWeek(week)]);
+    } catch (e) { console.error(e); toast('승인하지 못했어요 (' + (e.code || e.message) + ')'); }
+  }
+  async function reject(email, name) {
+    if (!confirm((name || email) + ' 님의 가입 신청을 거절할까요?')) return;
+    try { await deleteDoc(doc(db, 'joinRequests', email)); toast('신청을 거절했어요'); await loadJoins(); }
+    catch (e) { console.error(e); toast('거절하지 못했어요 (' + (e.code || e.message) + ')'); }
+  }
 
   function renderShell() {
     $('app').append(
+      el('div', { id: 'joinBox' }),
       el('div', { cls: 'tabs' }, [
         el('button', { id: 'tWeek', cls: 'on', text: '주간 취합', onclick: () => setTab('week') }),
         el('button', { id: 'tDash', text: '대시보드', onclick: () => setTab('dash') })]),

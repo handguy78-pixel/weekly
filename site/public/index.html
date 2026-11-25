@@ -56,6 +56,10 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
 .notice{text-align:center;padding:48px 24px}
 .notice h2{margin:0 0 8px}.notice p{color:var(--sub)}
 .notice code{background:var(--soft);color:var(--accent);padding:4px 10px;border-radius:8px;font-size:15px}
+.join{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 18px}
+.join b{font-size:20px}
+.join input{font:inherit;font-size:16px;width:min(280px,100%);padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-align:center}
+.join input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
 .leadbar{display:none;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#4B30E1,#2F5AE7);color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:18px}
 .leadbar.on{display:flex}
 .leadbar .btn{background:#fff;color:var(--accent)}
@@ -79,7 +83,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, query, where, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   // Firebase 콘솔에서 복사한 설정값 (공개돼도 괜찮아요. 데이터를 지키는 건 보안 규칙이에요)
   const firebaseConfig = {
@@ -107,7 +111,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
   const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
   const label = (s) => { const d = parse(s), e = parse(addDays(s, 4)); return (d.getMonth() + 1) + '/' + d.getDate() + '(월) ~ ' + (e.getMonth() + 1) + '/' + e.getDate() + '(금)'; };
 
-  let me = null, member = null, isLeader = false, week = ymd(mondayOf(new Date())), mine = [];
+  let me = null, member = null, isLeader = false, week = ymd(mondayOf(new Date())), mine = [], joinReq = null, stopWatch = null;
 
   // ---------- 로그인 ----------
   const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
@@ -125,12 +129,18 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
   }
 
   onAuthStateChanged(auth, async (user) => {
-    me = user; member = null; isLeader = false; mine = [];
+    me = user; member = null; isLeader = false; mine = []; joinReq = null;
+    if (stopWatch) { stopWatch(); stopWatch = null; }
     const who = $('who'); who.innerHTML = '';
     if (user) {
       who.append(el('img', { src: user.photoURL || '', alt: '' }), el('span', { text: user.email }), el('button', { cls: 'btn ghost', text: '로그아웃', onclick: () => signOut(auth) }));
       try { const m = await getDoc(doc(db, 'members', user.email)); member = m.exists() ? m.data() : null; } catch (e) { member = null; }
       try { isLeader = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) { isLeader = false; }
+      if (!member) {
+        try { const r = await getDoc(doc(db, 'joinRequests', user.email)); joinReq = r.exists() ? r.data() : null; } catch (e) { joinReq = null; }
+        // 팀장이 승인해 명단에 들어오면 화면을 자동으로 다시 열어요
+        stopWatch = onSnapshot(doc(db, 'members', user.email), (s) => { if (s.exists()) location.reload(); }, () => {});
+      }
     }
     $('leadbar').classList.toggle('on', isLeader);
     $('foot').classList.toggle('hide', isLeader);
@@ -148,13 +158,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
         el('button', { cls: 'btn', text: 'Google로 로그인', onclick: login })]));
       return;
     }
-    if (!member) {
-      app.append(el('div', { cls: 'card notice' }, [
-        el('h2', { text: '팀원 명단에 없어요' }),
-        el('p', { text: '팀장에게 아래 이메일을 알려 주세요. 명단에 등록되면 새로고침해서 쓰면 돼요.' }),
-        el('code', { text: me.email })]));
-      return;
-    }
+    if (!member) { renderJoin(app); return; }
     const form = el('div', { cls: 'card' }, [
       el('div', { cls: 'week' }, [
         el('button', { cls: 'btn ghost', text: '◀', title: '지난주', onclick: () => openWeek(addDays(week, -7)) }),
@@ -171,6 +175,38 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shado
     app.append(el('div', { cls: 'grid' }, [form, list]));
     renderMine();
   }
+  // ---------- 팀원 가입 신청 (명단에 없을 때) ----------
+  function renderJoin(app) {
+    if (joinReq) {
+      app.append(el('div', { cls: 'card notice' }, [
+        el('h2', { text: '가입 신청을 보냈어요' }),
+        el('p', { text: '팀장이 승인하면 이 화면이 자동으로 작성 화면으로 바뀌어요.' }),
+        el('div', { cls: 'join' }, [el('b', { text: joinReq.name }), el('code', { text: me.email })]),
+        el('button', { cls: 'btn ghost', text: '신청 취소', onclick: cancelJoin })]));
+      return;
+    }
+    const name = el('input', { id: 'joinName', maxlength: 20, placeholder: '이름 (예: 홍길동)', value: (me.displayName || '').slice(0, 20) });
+    app.append(el('div', { cls: 'card notice' }, [
+      el('h2', { text: '팀원 가입 신청' }),
+      el('p', { text: '아직 팀원 명단에 없어요. 이름을 적어 신청하면 팀장이 승인해요. 보고에는 이 이름이 그대로 들어가요.' }),
+      el('div', { cls: 'join' }, [name, el('code', { text: me.email })]),
+      el('button', { cls: 'btn', id: 'joinBtn', text: '가입 신청', onclick: requestJoin })]));
+  }
+  async function requestJoin() {
+    const name = $('joinName').value.trim();
+    if (!name) { toast('이름을 적어 주세요'); return; }
+    $('joinBtn').disabled = true;
+    try {
+      await setDoc(doc(db, 'joinRequests', me.email), { email: me.email, name, uid: me.uid, requestedAt: serverTimestamp() });
+      joinReq = { name }; toast('가입 신청을 보냈어요'); render();
+    } catch (e) { console.error(e); toast('신청하지 못했어요 (' + (e.code || e.message) + ')'); $('joinBtn').disabled = false; }
+  }
+  async function cancelJoin() {
+    if (!confirm('가입 신청을 취소할까요?')) return;
+    try { await deleteDoc(doc(db, 'joinRequests', me.email)); joinReq = null; toast('신청을 취소했어요'); render(); }
+    catch (e) { console.error(e); toast('취소하지 못했어요'); }
+  }
+
   function fieldBox(id, title, hint) {
     const ta = el('textarea', { id, maxlength: MAX, placeholder: hint, oninput: () => { $(id + 'n').textContent = ta.value.length + ' / ' + MAX; if (id === 'done') $('draft').classList.remove('on'); } });
     return el('div', { cls: 'field' }, [
