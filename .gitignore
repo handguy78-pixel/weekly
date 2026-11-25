@@ -1,0 +1,8 @@
+# Firebase 배포 캐시
+.firebase/
+# 실습 3 음원: 저작권 때문에 저장소에 올리지 않아요
+music/
+*.mp3
+*.wav
+Thumbs.db
+.DS_Store

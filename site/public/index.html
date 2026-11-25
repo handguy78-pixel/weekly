@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 팀 주간보고 · 작성</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#F5F3FE;--ink:#161A3D;--sub:#4A4F72;--accent:#5B3DF5;--accent2:#2F5AE7;--soft:#ECE8FD;--line:#E6E2F8;--card:#fff;--ok:#1E8E5A;--warn:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(120deg,#4B30E1,#2F5AE7);display:inline-block}
+.sp{flex:1}
+.user{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--sub)}
+.user img{width:30px;height:30px;border-radius:50%}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;background:var(--accent);color:#fff}
+.btn:hover{background:#4B30E1}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.soft{background:var(--soft);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(22,26,61,.05)}
+.hero{text-align:center;padding:56px 24px}
+.hero h1{font-size:34px;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{color:var(--sub);margin:0 0 24px;font-size:17px}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.week{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.week b{font-size:20px}
+.week input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.week .chip{background:var(--soft);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.field{margin-bottom:16px}
+.field .lab{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.field .lab b{font-size:16px}
+.field .lab span{font-size:13px;color:var(--sub)}
+textarea{width:100%;min-height:120px;font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:#FBFAFF}
+textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--soft)}
+.draft{display:none;background:#FFF8E6;border:1px solid #F5E2B0;color:#7A5A00;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:8px}
+.draft.on{display:block}
+.actions{display:flex;gap:10px;align-items:center;margin-top:6px}
+.saved{font-size:14px;color:var(--sub)}
+.list h3{margin:0 0 12px;font-size:17px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .w{font-weight:700}
+.item .m{font-size:13px;color:var(--sub)}
+.item .sp{flex:1}
+.item button{border:0;background:transparent;color:var(--accent);font-weight:700;padding:6px 8px}
+.item button.del{color:var(--sub)}
+.item.cur{background:var(--soft);margin:0 -12px;padding:12px;border-radius:12px}
+.empty{color:var(--sub);text-align:center;padding:26px 0;font-size:15px}
+.notice{text-align:center;padding:48px 24px}
+.notice h2{margin:0 0 8px}.notice p{color:var(--sub)}
+.notice code{background:var(--soft);color:var(--accent);padding:4px 10px;border-radius:8px;font-size:15px}
+.leadbar{display:none;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#4B30E1,#2F5AE7);color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:18px}
+.leadbar.on{display:flex}
+.leadbar .btn{background:#fff;color:var(--accent)}
+.foot{text-align:center;margin-top:28px}
+.foot a{color:var(--sub);font-size:14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="brand"><i></i>우리 팀 주간보고</div><span class="sp"></span><div class="user" id="who"></div></div></header>
+<div class="wrap">
+  <div id="leadbar" class="leadbar"><span>팀장으로 로그인했어요. 팀원 보고를 한 화면에서 모아 볼 수 있어요.</span><button class="btn" onclick="location.href='leader.html'">팀장 화면 열기</button></div>
+  <main id="app"></main>
+  <div class="foot" id="foot"><a href="leader.html">팀장이신가요? 팀장 화면으로</a></div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  // Firebase 콘솔에서 복사한 설정값 (공개돼도 괜찮아요. 데이터를 지키는 건 보안 규칙이에요)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCw_1_WHFWTysnpuvmqVHMXa8Ht-IOaSmQ",
+    authDomain: "practice2-weekly-report.firebaseapp.com",
+    projectId: "practice2-weekly-report",
+    storageBucket: "practice2-weekly-report.firebasestorage.app",
+    messagingSenderId: "467838710541",
+    appId: "1:467838710541:web:c359a99bbea7a98d563644"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const MAX = 2000;
+  const $ = (id) => document.getElementById(id);
+  const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); };
+  // 화면에 글자를 넣을 때는 항상 textContent (보고 내용에 <b> 같은 태그가 있어도 글자 그대로 보여요)
+  const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.entries(props).forEach(([k, v]) => k === 'text' ? e.textContent = v : k === 'cls' ? e.className = v : k.startsWith('on') ? e[k] = v : e.setAttribute(k, v)); kids.forEach(c => e.append(c)); return e; };
+
+  // ---------- 날짜: toISOString() 대신 내 컴퓨터 날짜로 'YYYY-MM-DD' ----------
+  const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const mondayOf = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const day = x.getDay(); x.setDate(x.getDate() + (day === 0 ? -6 : 1 - day)); return x; };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const label = (s) => { const d = parse(s), e = parse(addDays(s, 4)); return (d.getMonth() + 1) + '/' + d.getDate() + '(월) ~ ' + (e.getMonth() + 1) + '/' + e.getDate() + '(금)'; };
+
+  let me = null, member = null, isLeader = false, week = ymd(mondayOf(new Date())), mine = [];
+
+  // ---------- 로그인 ----------
+  const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
+  function authMsg(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '로그인을 취소했어요';
+    if (c === 'auth/popup-blocked') return '팝업이 막혔어요. 주소창에서 팝업을 허용해 주세요';
+    if (c === 'auth/unauthorized-domain') return '이 주소에서는 로그인할 수 없어요. web.app 주소로 열어 주세요';
+    return '로그인에 실패했어요 (' + (c || '알 수 없는 오류') + ')';
+  }
+  async function login() {
+    if (inApp) { toast('메뉴에서 "다른 브라우저로 열기"를 눌러 Chrome·Safari로 열어 주세요'); return; }
+    const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    try { await signInWithPopup(auth, p); } catch (e) { console.error(e); toast(authMsg(e)); }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    me = user; member = null; isLeader = false; mine = [];
+    const who = $('who'); who.innerHTML = '';
+    if (user) {
+      who.append(el('img', { src: user.photoURL || '', alt: '' }), el('span', { text: user.email }), el('button', { cls: 'btn ghost', text: '로그아웃', onclick: () => signOut(auth) }));
+      try { const m = await getDoc(doc(db, 'members', user.email)); member = m.exists() ? m.data() : null; } catch (e) { member = null; }
+      try { isLeader = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) { isLeader = false; }
+    }
+    $('leadbar').classList.toggle('on', isLeader);
+    $('foot').classList.toggle('hide', isLeader);
+    render();
+    if (member) { await loadMine(); await openWeek(week); }
+  });
+
+  // ---------- 화면 ----------
+  function render() {
+    const app = $('app'); app.innerHTML = '';
+    if (!me) {
+      app.append(el('div', { cls: 'card hero' }, [
+        el('h1', { text: '이번 주 보고, 3분이면 끝' }),
+        el('p', { text: '지난주 계획은 버튼 하나로 불러오고, 팀장은 한 화면에서 모아 봐요.' }),
+        el('button', { cls: 'btn', text: 'Google로 로그인', onclick: login })]));
+      return;
+    }
+    if (!member) {
+      app.append(el('div', { cls: 'card notice' }, [
+        el('h2', { text: '팀원 명단에 없어요' }),
+        el('p', { text: '팀장에게 아래 이메일을 알려 주세요. 명단에 등록되면 새로고침해서 쓰면 돼요.' }),
+        el('code', { text: me.email })]));
+      return;
+    }
+    const form = el('div', { cls: 'card' }, [
+      el('div', { cls: 'week' }, [
+        el('button', { cls: 'btn ghost', text: '◀', title: '지난주', onclick: () => openWeek(addDays(week, -7)) }),
+        el('b', { id: 'wlabel', text: label(week) }),
+        el('button', { cls: 'btn ghost', text: '▶', title: '다음 주', onclick: () => openWeek(addDays(week, 7)) }),
+        el('input', { type: 'date', id: 'wpick', value: week, onchange: (e) => e.target.value && openWeek(ymd(mondayOf(parse(e.target.value)))) }),
+        el('span', { cls: 'chip', text: member.name + ' 님' })]),
+      fieldBox('done', '지난주 실적', '한 일 위주로 짧게'),
+      el('div', { cls: 'actions', style: 'margin:-6px 0 18px' }, [el('button', { cls: 'btn soft', text: '↺ 지난주 계획 불러오기', onclick: loadLastWeek })]),
+      fieldBox('plan', '이번 주 계획', '다음 주에 이 칸이 자동으로 불려 와요'),
+      fieldBox('issue', '이슈 · 요청', '도움이 필요한 일, 공유할 일'),
+      el('div', { cls: 'actions' }, [el('button', { cls: 'btn', id: 'saveBtn', text: '저장', onclick: save }), el('span', { cls: 'saved', id: 'saved' })])]);
+    const list = el('div', { cls: 'card list' }, [el('h3', { text: '내가 쓴 보고' }), el('div', { id: 'mine' })]);
+    app.append(el('div', { cls: 'grid' }, [form, list]));
+    renderMine();
+  }
+  function fieldBox(id, title, hint) {
+    const ta = el('textarea', { id, maxlength: MAX, placeholder: hint, oninput: () => { $(id + 'n').textContent = ta.value.length + ' / ' + MAX; if (id === 'done') $('draft').classList.remove('on'); } });
+    return el('div', { cls: 'field' }, [
+      el('div', { cls: 'lab' }, [el('b', { text: title }), el('span', { id: id + 'n', text: '0 / ' + MAX })]),
+      ...(id === 'done' ? [el('div', { cls: 'draft', id: 'draft', text: '불러온 초안이에요. 실제로 한 일로 고쳐 주세요' })] : []),
+      ta]);
+  }
+  function setText(id, v) { $(id).value = v || ''; $(id + 'n').textContent = ($(id).value.length) + ' / ' + MAX; }
+
+  // ---------- 내 보고 찾기·목록 (문서 ID로 바로 읽지 않고 uid + week 조건으로) ----------
+  async function findMine(w) {
+    const qs = await getDocs(query(collection(db, 'reports'), where('uid', '==', me.uid), where('week', '==', w)));
+    return qs.empty ? null : qs.docs[0].data();
+  }
+  async function loadMine() {
+    const qs = await getDocs(query(collection(db, 'reports'), where('uid', '==', me.uid)));
+    mine = qs.docs.map(d => d.data()).sort((a, b) => b.week.localeCompare(a.week));
+    renderMine();
+  }
+  function renderMine() {
+    const box = $('mine'); if (!box) return; box.innerHTML = '';
+    if (!mine.length) { box.append(el('div', { cls: 'empty', text: '아직 쓴 보고가 없어요' })); return; }
+    mine.forEach(r => box.append(el('div', { cls: 'item' + (r.week === week ? ' cur' : '') }, [
+      el('div', {}, [el('div', { cls: 'w', text: label(r.week) }), el('div', { cls: 'm', text: r.updatedAt && r.updatedAt.toDate ? '저장 ' + r.updatedAt.toDate().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '' })]),
+      el('span', { cls: 'sp' }),
+      el('button', { text: '열기', onclick: () => openWeek(r.week) }),
+      el('button', { cls: 'del', text: '삭제', onclick: () => remove(r.week) })])));
+  }
+  async function openWeek(w) {
+    week = w;
+    if (!$('wlabel')) return;
+    $('wlabel').textContent = label(w); $('wpick').value = w; $('draft').classList.remove('on');
+    try {
+      const r = await findMine(w);
+      setText('done', r && r.done); setText('plan', r && r.plan); setText('issue', r && r.issue);
+      $('saved').textContent = r ? '저장된 보고를 불러왔어요' : '아직 저장하지 않은 주예요';
+    } catch (e) { console.error(e); toast('보고를 불러오지 못했어요'); }
+    renderMine();
+  }
+
+  // ---------- 자동화 ①: 지난주 계획 → 이번 주 실적 칸 ----------
+  async function loadLastWeek() {
+    const last = addDays(week, -7);
+    try {
+      const r = await findMine(last);
+      if (!r || !r.plan) { toast('지난주 보고가 없어요'); return; }
+      if ($('done').value.trim() && !confirm('지난주 실적 칸에 이미 쓴 내용이 있어요. 지난주 계획으로 바꿀까요?')) return;
+      setText('done', r.plan); $('draft').classList.add('on');
+      toast('지난주(' + label(last) + ') 계획을 불러왔어요');
+    } catch (e) { console.error(e); toast('불러오지 못했어요'); }
+  }
+
+  async function save() {
+    const data = { uid: me.uid, email: me.email, name: member.name, week, done: $('done').value, plan: $('plan').value, issue: $('issue').value, updatedAt: serverTimestamp() };
+    if (!data.done.trim() && !data.plan.trim() && !data.issue.trim()) { toast('한 칸 이상 써 주세요'); return; }
+    $('saveBtn').disabled = true;
+    try {
+      // 문서 ID = 내 uid_주차 → 같은 주를 다시 저장하면 덮어써요
+      await setDoc(doc(db, 'reports', me.uid + '_' + week), data);
+      $('draft').classList.remove('on');
+      $('saved').textContent = '저장했어요 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      toast('저장했어요'); await loadMine();
+    } catch (e) { console.error(e); toast('저장하지 못했어요 (' + (e.code || e.message) + ')'); }
+    $('saveBtn').disabled = false;
+  }
+  async function remove(w) {
+    if (!confirm(label(w) + ' 보고를 지울까요?')) return;
+    try { await deleteDoc(doc(db, 'reports', me.uid + '_' + w)); toast('지웠어요'); await loadMine(); if (w === week) openWeek(w); }
+    catch (e) { console.error(e); toast('지우지 못했어요'); }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isMember() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/members/$(request.auth.token.email));
+    }
+
+    function memberName() {
+      return get(/databases/$(database)/documents/members/$(request.auth.token.email)).data.name;
+    }
+
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /members/{email} {
+      allow read: if isAdmin()
+        || (isSignedIn() && request.auth.token.email == email);
+      allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      function isMine() {
+        return resource.data.uid == request.auth.uid;
+      }
+
+      function validReport() {
+        let d = request.resource.data;
+        return reportId == request.auth.uid + '_' + d.week
+          && d.keys().hasOnly(['uid', 'email', 'name', 'week', 'done', 'plan', 'issue', 'updatedAt'])
+          && d.uid == request.auth.uid
+          && d.email == request.auth.token.email
+          && d.name == memberName()
+          && d.week is string
+          && d.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.done is string && d.done.size() <= 2000
+          && d.plan is string && d.plan.size() <= 2000
+          && d.issue is string && d.issue.size() <= 2000
+          && d.updatedAt == request.time;
+      }
+
+      allow create: if isMember() && validReport();
+      allow update: if isMember() && isMine() && validReport();
+      allow read: if isAdmin() || (isMember() && isMine());
+      allow delete: if isMember() && isMine();
+    }
+  }
+}
