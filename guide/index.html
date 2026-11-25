@@ -526,6 +526,7 @@ service cloud.firestore {
 <h3>C. 막히면</h3>
 <table><tr><th>이럴 때</th><th>이렇게 해 보세요</th></tr>
 <tr><td>로그인했는데 "팀원 명단에 없어요"</td><td>members 문서 ID가 로그인한 Google 이메일과 똑같은지(대소문자·공백), 새로고침</td></tr>
+<tr><td>휴대폰(카톡에서 연 링크)에서 로그인하면 "Unable to process request due to missing initial state…" 영어 화면</td><td>로그인 창(firebaseapp.com)이 앱 화면과 끊긴 거예요. <b>사용자 안내</b>: 그 탭을 닫고 Safari·Chrome 주소창에 web.app 주소를 직접 넣어 다시 로그인(카톡 안에서는 ⋯ → 다른 브라우저로 열기). <b>근본 해결</b>: ① Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → OAuth 2.0 클라이언트(Web client) → 승인된 리디렉션 URI에 <code>https://내프로젝트ID.web.app/__/auth/handler</code> 추가 ② Code 탭에 "두 HTML의 firebaseConfig에서 authDomain을 내프로젝트ID.web.app 으로 바꾸고 다시 배포해 줘". ①을 먼저 해야 redirect_uri_mismatch 오류가 안 나요</td></tr>
 <tr><td>저장하면 permission 오류</td><td>규칙을 게시했는지, 필드가 여덟 개 그대로인지, name이 명단의 이름과 같은지, 문서 ID가 "uid_주차"인지</td></tr>
 <tr><td>지난주 불러오기가 "보고가 없어요"</td><td>지난주에 '이번 주 계획'을 써서 저장했는지, 주차가 월요일 날짜인지</td></tr>
 <tr><td>월요일 아침에 주차가 하루 어긋나요</td><td>toISOString()을 썼는지 확인. 내 컴퓨터의 연·월·일로 만들어야 해요</td></tr>
