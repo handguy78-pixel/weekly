@@ -64,7 +64,7 @@ footer{padding:40px 24px 80px;color:var(--sub);text-align:center;font-size:14px}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.vs div{border-radius:16px;padding:18px;border:1px solid var(--line);background:#fff}.vs div.hot{background:var(--soft);border-color:var(--accent)}
 @media(max-width:760px){.cards8{grid-template-columns:1fr 1fr}.vs{grid-template-columns:1fr}}</style></head><body>
 <div class="top"><div class="in"><small>NEXT AI · 지금 시작하는 바이브코딩 · 실습 2</small><h1>업무 자동화 도구 + 대시보드<br>주간보고 취합기를 바이브코딩 7단계로</h1><p>Google 로그인 · 팀원 명단 · 지난주 계획 불러오기 · 팀장 취합 · 복사 · CSV · 미제출자 · 8주 대시보드 · 배포까지</p></div></div>
-<nav class="toc"><div class="wrap"><a href="#map">지도</a><a href="#pick">고르기</a><a href="#folders">폴더 구조</a><a href="#rescue">막히면·완성본</a><a href="#s0">0 준비</a><a href="#s1">1 기획</a><a href="#s2">2 질문</a><a href="#s3">3 설계</a><a href="#s4">4 쪼개기</a><a href="#s51">5-1 뼈대</a><a href="#s52">5-2 디자인</a><a href="#s53">5-3 로그인·명단</a><a href="#s54">5-4 작성·저장</a><a href="#s55">5-5 불러오기</a><a href="#s56">5-6 팀장 화면</a><a href="#s57">5-7 합치기·CSV</a><a href="#s58">5-8 대시보드</a><a href="#s6">6 점검</a><a href="#s7">7 배포·도입</a><a href="#rulesEasy">보안 규칙 쉽게</a><a href="#appx">부록</a></div></nav>
+<nav class="toc"><div class="wrap"><a href="#map">지도</a><a href="#pick">고르기</a><a href="#folders">폴더 구조</a><a href="#rescue">막히면·완성본</a><a href="#s0">0 준비</a><a href="#s1">1 기획</a><a href="#s2">2 질문</a><a href="#s3">3 설계</a><a href="#s4">4 쪼개기</a><a href="#s51">5-1 뼈대</a><a href="#s52">5-2 디자인</a><a href="#s53">5-3 로그인·명단</a><a href="#s54">5-4 작성·저장</a><a href="#s55">5-5 불러오기</a><a href="#s56">5-6 팀장 화면</a><a href="#s57">5-7 합치기·CSV</a><a href="#s58">5-8 대시보드</a><a href="#s59">5-9 가입 신청</a><a href="#s6">6 점검</a><a href="#s7">7 배포·도입</a><a href="#rulesEasy">보안 규칙 쉽게</a><a href="#appx">부록</a></div></nav>
 <div class="wrap">
 
 <div class="card" id="map">
@@ -78,6 +78,7 @@ footer{padding:40px 24px 80px;color:var(--sub);text-align:center;font-size:14px}
 <div class="item"><i>index.html</i><b>내 숙제 노트</b><span>매주 한 장씩 써서 내요</span></div>
 <div class="item"><i>leader.html</i><b>선생님 책상</b><span>반 전체 숙제를 한 번에 펼쳐 봐요</span></div>
 <div class="item"><i>members/{이메일}</i><b>출석부</b><span>출석부에 있는 사람만 숙제를 낼 수 있어요</span></div>
+<div class="item"><i>joinRequests/{이메일}</i><b>출석부 등록 신청서</b><span>새 친구가 내면 선생님이 승인해 출석부에 올려요 (5-9)</span></div>
 <div class="item"><i>admins/{UID}</i><b>선생님 열쇠</b><span>책상 서랍은 선생님만 열어요</span></div>
 <div class="item"><i>reports/{UID_주차}</i><b>이름표 붙은 숙제 종이</b><span>한 주에 한 장. 다시 내면 새 종이로 바꿔요</span></div>
 <div class="item"><i>지난주 불러오기</i><b>베껴 주는 복사기</b><span>지난주 '할 일'을 이번 주 '한 일' 칸에 초안으로</span></div>
@@ -87,8 +88,8 @@ footer{padding:40px 24px 80px;color:var(--sub);text-align:center;font-size:14px}
 <div class="item"><i>보안 규칙</i><b>반장 규칙표</b><span>남의 숙제는 고칠 수 없고, 이름도 출석부 그대로</span></div>
 </div>
 <h3>실습 1·3과 같은 순서예요</h3>
-<div class="flow"><div><b>1</b>기획</div><div><b>2</b>질문 받기</div><div><b>3</b>설계</div><div><b>4</b>쪼개기</div><div class="hot"><b>5</b>만들기<br>5-1~5-8</div><div><b>6</b>점검</div><div><b>7</b>배포·도입</div></div>
-<div class="tip"><b>새로 배우는 것</b>실습 1은 관리자 한 명, 실습 3은 누구나 QR로 들어왔어요. 실습 2는 <strong>명단(members)</strong>에 있는 사람만 쓰고, 이름도 명단 그대로 들어가요. 명단과 팀장 지정은 앱이 아니라 <strong>콘솔에서만</strong> 해요. 무료 요금제(Spark)로 충분해요.</div>
+<div class="flow"><div><b>1</b>기획</div><div><b>2</b>질문 받기</div><div><b>3</b>설계</div><div><b>4</b>쪼개기</div><div class="hot"><b>5</b>만들기<br>5-1~5-9</div><div><b>6</b>점검</div><div><b>7</b>배포·도입</div></div>
+<div class="tip"><b>새로 배우는 것</b>실습 1은 관리자 한 명, 실습 3은 누구나 QR로 들어왔어요. 실습 2는 <strong>명단(members)</strong>에 있는 사람만 쓰고, 이름도 명단 그대로 들어가요. 팀장 지정은 앱이 아니라 <strong>콘솔에서만</strong> 해요. 명단도 처음엔 콘솔에서 넣고, 선택 단계 <a href="#s59">5-9</a>를 하면 <strong>가입 신청 → 팀장 승인</strong>으로 앱에서 받아요. 무료 요금제(Spark)로 충분해요.</div>
 </div>
 
 <div class="card" id="pick">
@@ -159,9 +160,10 @@ footer{padding:40px 24px 80px;color:var(--sub);text-align:center;font-size:14px}
 final 안의 파일과 내 public 폴더의 파일을 비교해서, 내 화면에서 안 되는 기능을 고쳐 줘.
 - firebaseConfig와 프로젝트 ID는 내 것을 그대로 둬 (final에 있는 값은 강사 시연 프로젝트라 쓰면 안 돼)
 - 내 디자인은 그대로 두고, 빠지거나 틀린 기능만 맞춰 줘
+- 5-9(팀원 가입 신청·승인)를 아직 안 했다면 그 기능과 joinRequests 규칙은 빼고 비교해 줘
 - final 폴더 안의 파일은 고치지 말고, public 폴더 밖이니 배포하지도 마
 - 무엇을 왜 바꿨는지 목록으로 알려 줘</pre></div>
-<table><tr><th>final 폴더에 들어 있는 것</th><th>내용</th></tr><tr><td><code>public/index.html</code></td><td>팀원 작성 화면 (명단 확인·저장·지난주 불러오기)</td></tr><tr><td><code>public/leader.html</code></td><td>팀장 화면 (주간 취합·복사·CSV·미제출자 + 대시보드 탭)</td></tr><tr><td><code>firestore.rules</code></td><td>Firestore 보안 규칙</td></tr><tr><td><code>README.txt</code></td><td>사용법과 주의</td></tr></table>
+<table><tr><th>final 폴더에 들어 있는 것</th><th>내용</th></tr><tr><td><code>public/index.html</code></td><td>팀원 작성 화면 (명단 확인·저장·지난주 불러오기 + 5-9 가입 신청)</td></tr><tr><td><code>public/leader.html</code></td><td>팀장 화면 (주간 취합·복사·CSV·미제출자 + 대시보드 탭 + 5-9 가입 신청 승인)</td></tr><tr><td><code>firestore.rules</code></td><td>Firestore 보안 규칙 (5-9 가입 신청까지 포함, 부록 A와 같음)</td></tr><tr><td><code>README.txt</code></td><td>사용법과 주의</td></tr></table>
 <div class="tip"><b>public이 뭐예요?</b>Firebase Hosting이 <strong>인터넷에 올리는 폴더</strong>예요. 식당으로 치면 손님이 보는 홀이에요. 배포하면 public 안의 파일만 web.app 주소로 공개되고, 밖에 있는 파일(보안 규칙, 설정 파일, 비상용 final 폴더)은 올라가지 않아요. 그래서 완성본은 꼭 public 밖에 둬요.</div>
 </div>
 
@@ -375,9 +377,28 @@ GitHub 저장소 주소 (내 저장소 주소) 를 origin으로 연결하고 첫
 <div class="tip"><b>알아 두기</b>보안 규칙은 바꾸지 않아요. 대시보드는 팀장이 이미 읽을 수 있는 보고와 명단만 모아서 그리기 때문이에요. '열면 일하는 자동화'라서 서버도 필요 없어요.</div>
 <div class="chk"><b>확인</b>주를 바꾸면 숫자 카드·그래프·표가 함께 바뀌고, 2주 연속 미제출자가 분홍 줄로 보인다 → "여기까지 커밋해 줘"</div></section>
 
+<section class="step" id="s59"><div class="sh"><span class="no">5-9</span><div><div class="ph2">5단계 · 만들기 · 선택</div><h2>팀원 가입 신청 · 팀장 승인</h2></div><span class="min">약 10분</span></div>
+<div class="kid"><b>쉽게 말하면</b>지금까지는 선생님이 교무실(콘솔)에 가서 출석부에 이름을 직접 적었어요. 이제는 새 친구가 교실 문 앞에서 <b>등록 신청서</b>(joinRequests)를 내고, 선생님이 책상에서 <b>[승인]</b>을 누르면 출석부에 이름이 올라가요. 모르는 사람은 <b>[거절]</b>하면 돼요.</div>
+<div class="tip"><b>언제 하나요?</b>팀원이 많거나, 링크를 공지하고 각자 로그인하게 하고 싶을 때 해요. 하지 않아도 앱은 그대로 쓸 수 있어요(콘솔에서 명단 등록). <a href="https://practice2-weekly-report.web.app" target="_blank" rel="noopener">시연 앱</a>과 비상용 완성본에는 이 단계까지 들어 있어요.</div>
+<div class="prompt"><div class="ph"><span>5-9 프롬프트</span><button class="copy" data-target="p_s59">복사</button></div><pre id="p_s59">체크리스트 9번(선택): 명단에 없는 사람이 앱에서 가입 신청을 하고, 팀장이 승인하면 팀원이 되게 해 줘. 디자인은 그대로.
+- 새 컬렉션 joinRequests/{로그인 이메일}: email, name, uid, requestedAt(serverTimestamp) 네 필드만
+- index.html: 명단에 없으면 '팀원 명단에 없어요' 대신 '팀원 가입 신청' 화면. 이름 칸(Google 이름을 미리 채움, 20자까지)과 내 이메일, [가입 신청] 버튼. 이미 신청했으면 '가입 신청을 보냈어요'와 [신청 취소]
+- index.html: members/{내 이메일} 문서를 onSnapshot으로 지켜보다가 생기면 새로고침해서 작성 화면으로
+- leader.html: 맨 위에 '팀원 가입 신청 n건' 카드 (신청이 없으면 숨김). 줄마다 이름 칸(승인 전에 고칠 수 있게)·이메일·신청 시각·[승인]·[거절]
+- 승인: writeBatch 한 번으로 members/{이메일}에 name 한 칸을 만들고 joinRequests 문서를 지우기. 거절: 확인 창 뒤 joinRequests 문서만 지우기. 승인 뒤 숫자 카드와 표를 다시 불러오기
+- 팀장 지정(admins), 팀원 이름 고치기·지우기 버튼은 만들지 마 (콘솔에서만). 이름과 이메일은 textContent로
+- 보안 규칙도 아래처럼 고쳐서 firestore.rules에 저장하고, 규칙과 화면을 함께 배포해 줘: firebase deploy --only "firestore:rules,hosting"
+  · joinRequests/{이메일}: 새로 쓰기·고치기는 이메일이 확인된 본인 이메일로만, 정해진 4칸만, 이름 1~20자, requestedAt은 서버 시각, 이미 명단에 있으면 막기 / 보기·지우기는 본인이나 팀장
+  · members/{이메일}: 새로 쓰기는 팀장만, name 한 칸만(1~20자) / 고치기·지우기는 아무도 (콘솔에서만)
+- 규칙 한 줄마다 무슨 뜻인지 우리말로 설명해 줘</pre></div>
+<ol class="todo"><li>시크릿 창이나 B 계정(아직 명단에 없는 계정)으로 로그인 → '팀원 가입 신청' → 이름 확인 → [가입 신청]</li><li>내 계정으로 leader.html → 맨 위 '팀원 가입 신청 1건' → 이름 확인 → [승인]</li><li>B 계정 화면이 새로고침 없이 작성 화면으로 바뀌는지, 팀장 화면 인원이 1명 늘고 미제출에 뜨는지</li><li>다른 계정으로 신청 → [거절]도 한 번 해 보기</li></ol>
+<div class="tip"><b>알아 두기</b>5-7에서 B 계정을 콘솔로 이미 넣었다면 Firestore → members에서 B 이메일 문서를 지우고 시험하세요. 배포 전에 열어 둔 화면은 예전 '팀원 명단에 없어요' 화면이라 신청 버튼이 없어요. <b>새로고침</b>(휴대폰은 탭을 닫고 다시 열기)하면 신청 화면이 나와요.</div>
+<div class="warn"><b>승인은 '우리 팀'으로 인정하는 버튼이에요.</b> 승인하면 그 사람이 보고를 쓰고, 미제출자·대시보드 숫자에도 들어가요. 모르는 이메일은 거절하세요. 같은 이름이 이미 있으면 이름 칸을 고쳐(예: 김민준B) 구분한 뒤 승인하세요. 팀장 지정과 이름 바꾸기·명단에서 빼기는 여전히 콘솔에서만 해요.</div>
+<div class="chk"><b>확인</b>B 계정으로 신청 → 내 계정으로 승인하면 B 화면이 저절로 작성 화면으로 바뀌고, 팀장 화면 인원이 1명 늘어난다 → "여기까지 커밋해 줘"</div></section>
+
 <section class="step" id="s6"><div class="sh"><span class="no">6</span><div><div class="ph2">6단계 · 만든 후</div><h2>점검: 남의 눈으로</h2></div><span class="min">약 8분</span></div>
 <div class="kid"><b>쉽게 말하면</b>다른 친구 노트를 몰래 고치거나, 남의 이름으로 숙제를 내거나, 출석부에 내 이름을 몰래 쓸 수 있는지 일부러 해 봐요.</div>
-<div class="prompt"><div class="ph"><span>점검표 (위 5줄은 공통, 아래 6줄은 주간보고 전용)</span><button class="copy" data-target="p_check">복사</button></div><pre id="p_check">□ PRD의 성공 기준을 하나씩 직접 눌러 확인했다
+<div class="prompt"><div class="ph"><span>점검표 (위 5줄은 공통, 아래 7줄은 주간보고 전용)</span><button class="copy" data-target="p_check">복사</button></div><pre id="p_check">□ PRD의 성공 기준을 하나씩 직접 눌러 확인했다
 □ '안 할 것'에 적은 기능이 들어가 있지 않다
 □ 다른 계정(옆 사람 휴대폰)으로 보면 안 되는 게 안 보인다
 □ 화면의 숫자를 원본과 한 번 맞춰 봤다
@@ -388,6 +409,7 @@ GitHub 저장소 주소 (내 저장소 주소) 를 origin으로 연결하고 첫
 □ 주차 기본값이 작성 화면은 이번 주 월요일, 팀장 화면은 최근 금요일의 주다
 □ 내용에 &lt;b&gt;테스트&lt;/b&gt;를 써도 팀장 화면에 글자 그대로 보인다
 □ CSV를 엑셀로 열면 한글이 멀쩡하고 =1+1이 계산되지 않는다
+□ (5-9를 했다면) 가입 신청만으로는 보고를 쓸 수 없고, 팀장이 승인해야 쓸 수 있다
 □ 실제 회사 보고를 넣기 전에 회사 보안 정책을 확인했다</pre></div>
 <h3>시연 프로젝트에서 직접 해 본 결과</h3>
 <table><tr><th>시험</th><th>결과</th></tr>
@@ -398,7 +420,10 @@ GitHub 저장소 주소 (내 저장소 주소) 를 origin으로 연결하고 첫
 <tr><td>&lt;b&gt;굵게&lt;/b&gt;가 든 보고</td><td class="ok">팀장 화면에 글자 그대로</td></tr>
 <tr><td>CSV</td><td class="ok">UTF-8 BOM 있음, 모든 칸 큰따옴표, =1+1 앞에 ' 붙음</td></tr>
 <tr><td>대시보드 (11/16 주 기준 8주)</td><td class="ok">제출률 80%(지난주 +20%p), 평균 68%, 2주 연속 미제출 최유진, 주 바꾸면 함께 갱신</td></tr>
-<tr><td>기본 주차 (2026-11-25 수요일 기준)</td><td class="ok">작성 화면 11/23 주, 팀장 화면 11/16 주</td></tr></table>
+<tr><td>기본 주차 (2026-11-25 수요일 기준)</td><td class="ok">작성 화면 11/23 주, 팀장 화면 11/16 주</td></tr>
+<tr><td>5-9 가입 신청 · 남의 이메일로 신청 · 이름 21자 · 다른 필드 추가 · 이미 팀원인데 신청 · 남의 신청 읽기·지우기</td><td class="ok">막힘 (본인 신청만 됨)</td></tr>
+<tr><td>5-9 신청만 하고 보고 저장 · 팀원이 자기를 명단에 직접 넣기 · 팀장이 기존 팀원 이름 바꾸기·지우기</td><td class="ok">막힘</td></tr>
+<tr><td>5-9 팀장 승인</td><td class="ok">명단에 들어가고 신청은 지워짐 → 신청자 화면이 저절로 작성 화면으로, 보고 저장됨</td></tr></table>
 <div class="tip"><b>알아 두기</b>팀장 화면과 대시보드 사진의 김민준·이서연·박지훈·최유진과 9/28~11/16 보고는 강의 시연용 예시 데이터예요. 실제로는 B 계정과 옆 사람 계정으로 직접 확인하세요.</div></section>
 
 
@@ -411,7 +436,7 @@ push가 끝나면 Firebase에 최종 배포해 줘: firebase deploy --only "fire
 <h3>팀에 들이는 순서</h3>
 <div class="prompt"><div class="ph"><span>도입 체크리스트</span><button class="copy" data-target="p_adopt">복사</button></div><pre id="p_adopt">[도입 전]
 □ 회사 보안 정책 확인: 업무 내용을 외부 서비스에 넣어도 되나
-□ 팀원 이메일을 명단(members)에 등록
+□ 팀원 이메일을 명단(members)에 등록 (5-9를 했다면: 주소를 알리고 각자 가입 신청 → 팀장이 승인)
 □ 연습용 내용으로 팀원 2명과 한 주 돌려 보기
 [첫 주]
 □ 금요일 오전 팀 채팅에 주소 공지
@@ -431,12 +456,13 @@ push가 끝나면 Firebase에 최종 배포해 줘: firebase deploy --only "fire
 <div class="kid"><b>쉽게 말하면</b>보안 규칙은 데이터 창고 앞 <strong>경비원에게 주는 메모</strong>예요. 경비원은 메모에 적힌 사람만 들여보내고, 메모에 없으면 전부 막아요. 우리는 메모를 <strong>우리말 표</strong>로 쓰고, 경비원이 알아듣는 말(규칙 코드)로 바꾸는 건 Claude가 해요.</div>
 <div class="warn"><b>"보안 규칙 만들어 줘" 한 줄만 보내면 위험해요.</b> AI는 앱이 빨리 돌아가게 하려고 "누구나 다 읽고 쓰기"나 30일 뒤 끝나는 테스트용 규칙을 줄 수 있어요. 앱은 잘 돌아가는데 문이 활짝 열린 상태가 돼요. 누가 관리자인지, 남의 글을 고쳐도 되는지 같은 우리 앱 사정을 AI는 모르니까 <b>그건 내가 정해서 알려 줘야</b> 해요.</div>
 <h3>① 우리말 권한표 쓰기 · 네 가지 동작 × 누가</h3>
-<table><tr><th>데이터</th><th>보기</th><th>새로 쓰기</th><th>고치기</th><th>지우기</th></tr><tr><td>팀원 명단 <small>members</small></td><td>본인 이름만 (팀장은 전체)</td><td>아무도 (콘솔에서만)</td><td>아무도</td><td>아무도</td></tr><tr><td>팀장 명단 <small>admins</small></td><td>본인 것만</td><td>아무도 (콘솔에서만)</td><td>아무도</td><td>아무도</td></tr><tr><td>주간보고 <small>reports</small></td><td>내 것만 (팀장은 전체)</td><td>명단에 있는 사람, "내 번호_주차"로, 이름은 명단 그대로, 칸마다 2000자</td><td>내 것만</td><td>내 것만</td></tr></table>
+<table><tr><th>데이터</th><th>보기</th><th>새로 쓰기</th><th>고치기</th><th>지우기</th></tr><tr><td>팀원 명단 <small>members</small></td><td>본인 이름만 (팀장은 전체)</td><td>팀장만, 이름 한 칸 (5-9 승인할 때 · 그 전엔 콘솔에서)</td><td>아무도 (콘솔에서만)</td><td>아무도 (콘솔에서만)</td></tr><tr><td>가입 신청 <small>joinRequests</small> (5-9)</td><td>본인 것만 (팀장은 전체)</td><td>이메일이 확인된 본인 이메일로만, 정해진 4칸, 이름 1~20자, 이미 팀원이면 안 됨</td><td>본인만 (같은 조건)</td><td>본인 (취소) · 팀장 (승인·거절)</td></tr><tr><td>팀장 명단 <small>admins</small></td><td>본인 것만</td><td>아무도 (콘솔에서만)</td><td>아무도</td><td>아무도</td></tr><tr><td>주간보고 <small>reports</small></td><td>내 것만 (팀장은 전체)</td><td>명단에 있는 사람, "내 번호_주차"로, 이름은 명단 그대로, 칸마다 2000자</td><td>내 것만</td><td>내 것만</td></tr></table>
 <h3>② 권한표를 Claude에게 주고 규칙 받기</h3>
 <div class="prompt"><div class="ph"><span>보안 규칙 만들기 프롬프트 (이 실습의 권한표가 들어 있어요)</span><button class="copy" data-target="p_rulesEasy">복사</button></div><pre id="p_rulesEasy">아래 권한표대로 Firestore 보안 규칙을 만들어 줘.
 
 [권한표]
-- 팀원 명단(members/{이메일}): 보기 본인 이름만, 팀장은 전체 / 쓰기·고치기·지우기 아무도 (콘솔에서만)
+- 팀원 명단(members/{이메일}): 보기 본인 이름만, 팀장은 전체 / 새로 쓰기 팀장만, name 한 칸만(1~20자) / 고치기·지우기 아무도 (콘솔에서만)
+- 가입 신청(joinRequests/{이메일}): 보기·지우기 본인이나 팀장 / 새로 쓰기·고치기 이메일이 확인된 본인 이메일로만, email·name·uid·requestedAt 4칸만, 이름 1~20자, requestedAt은 서버 시각, 이미 명단에 있으면 막기
 - 팀장 명단(admins/{UID}): 보기 본인 것만 / 쓰기·고치기·지우기 아무도 (콘솔에서만)
 - 주간보고(reports/{UID_주차}): 보기 내 것만, 팀장은 전체 / 새로 쓰기 명단에 있는 사람만, 문서 이름은 '내 UID_주차', 이름은 명단 이름 그대로, 이메일은 로그인 이메일 그대로, 칸(done·plan·issue)마다 2000자, 정해진 8칸만 / 고치기·지우기 내 것만
 
@@ -447,16 +473,16 @@ push가 끝나면 Firebase에 최종 배포해 줘: firebase deploy --only "fire
 - 마지막에 '이 규칙이 막는 것' 시험 목록 5개와, 다른 계정으로 확인하는 방법을 알려 줘</pre></div>
 <p style="color:var(--sub);font-size:14px">다른 앱을 만들 때는 [권한표] 부분만 내 앱에 맞게 바꿔서 쓰면 돼요. 이 교안에서는 <a href="#r_fs">부록의 검증된 규칙</a>을 그대로 써도 돼요.</p>
 <h3>③ 규칙 한 줄씩 우리말로 (이 실습의 실제 규칙)</h3>
-<table><tr><th>규칙에 적힌 것</th><th>우리말로</th></tr><tr><td><code>email_verified == true &amp;&amp; exists(/…/members/$(request.auth.token.email))</code></td><td>이메일이 확인된 Google 계정이고, 출석부(members)에 내 이메일이 있으면 (isMember)</td></tr><tr><td><code>get(/…/members/$(email)).data.name</code></td><td>출석부에 적힌 내 이름 (memberName)</td></tr><tr><td><code>reportId == request.auth.uid + '_' + d.week</code></td><td>숙제 종이 이름표는 '내 번호_주차' 그대로. 남의 종이로 못 내요</td></tr><tr><td><code>d.email == request.auth.token.email &amp;&amp; d.name == memberName()</code></td><td>이메일·이름 사칭 금지</td></tr><tr><td><code>d.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')</code></td><td>주차는 2026-11-23 같은 날짜 모양만</td></tr><tr><td><code>d.done.size() &lt;= 2000</code></td><td>칸마다 2000자까지</td></tr><tr><td><code>d.keys().hasOnly([…8칸…])</code></td><td>정해진 여덟 칸만</td></tr><tr><td><code>resource.data.uid == request.auth.uid</code></td><td>이미 저장된 종이의 주인이 나라면 (isMine)</td></tr><tr><td><code>allow read: if isAdmin() || (isMember() &amp;&amp; isMine());</code></td><td>팀장은 전부 읽고, 팀원은 내 것만</td></tr><tr><td><code>allow write: if false;</code></td><td>출석부와 팀장 열쇠는 앱에서 아무도 못 바꿔요 (콘솔에서만)</td></tr></table>
+<table><tr><th>규칙에 적힌 것</th><th>우리말로</th></tr><tr><td><code>email_verified == true &amp;&amp; exists(/…/members/$(request.auth.token.email))</code></td><td>이메일이 확인된 Google 계정이고, 출석부(members)에 내 이메일이 있으면 (isMember)</td></tr><tr><td><code>get(/…/members/$(email)).data.name</code></td><td>출석부에 적힌 내 이름 (memberName)</td></tr><tr><td><code>reportId == request.auth.uid + '_' + d.week</code></td><td>숙제 종이 이름표는 '내 번호_주차' 그대로. 남의 종이로 못 내요</td></tr><tr><td><code>d.email == request.auth.token.email &amp;&amp; d.name == memberName()</code></td><td>이메일·이름 사칭 금지</td></tr><tr><td><code>d.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')</code></td><td>주차는 2026-11-23 같은 날짜 모양만</td></tr><tr><td><code>d.done.size() &lt;= 2000</code></td><td>칸마다 2000자까지</td></tr><tr><td><code>d.keys().hasOnly([…8칸…])</code></td><td>정해진 여덟 칸만</td></tr><tr><td><code>resource.data.uid == request.auth.uid</code></td><td>이미 저장된 종이의 주인이 나라면 (isMine)</td></tr><tr><td><code>allow read: if isAdmin() || (isMember() &amp;&amp; isMine());</code></td><td>팀장은 전부 읽고, 팀원은 내 것만</td></tr><tr><td><code>allow write: if false;</code> (admins)</td><td>선생님 열쇠는 앱에서 아무도 못 만들어요 (콘솔에서만)</td></tr><tr><td><code>allow create: if isAdmin() &amp;&amp; …keys().hasOnly(['name'])</code> (members)</td><td>출석부에 새 이름을 올리는 건 선생님만, 이름 한 칸만 (5-9 승인)</td></tr><tr><td><code>allow update, delete: if false;</code> (members)</td><td>출석부 이름 고치기·지우기는 앱에서 아무도 못 해요 (콘솔에서만)</td></tr><tr><td><code>request.auth.token.email == email &amp;&amp; d.uid == request.auth.uid</code> (joinRequests)</td><td>신청서는 내 이메일·내 번호로만. 남 대신 신청 못 해요</td></tr><tr><td><code>!exists(/…/members/$(email))</code></td><td>이미 출석부에 있으면 또 신청 못 해요</td></tr></table>
 <h3>④ 막히는지 직접 확인하기</h3>
-<ol class="todo"><li><b>다른 계정으로 시험</b> · 옆 사람 휴대폰이나 시크릿 창에서 아래를 해 보고, <b>모두 막히면 통과</b>예요<ul><li>명단에 없는 계정으로 보고 저장</li><li>다른 사람 이름으로 저장</li><li>팀원 계정으로 leader.html 열기 (권한이 없습니다)</li><li>팀원 계정으로 그 주 전체 보고 읽기</li><li>한 칸에 2001자</li></ul></li>
+<ol class="todo"><li><b>다른 계정으로 시험</b> · 옆 사람 휴대폰이나 시크릿 창에서 아래를 해 보고, <b>모두 막히면 통과</b>예요<ul><li>명단에 없는 계정으로 보고 저장</li><li>다른 사람 이름으로 저장</li><li>팀원 계정으로 leader.html 열기 (권한이 없습니다)</li><li>팀원 계정으로 그 주 전체 보고 읽기</li><li>한 칸에 2001자</li><li>(5-9) 가입 신청만 하고 승인 전에 보고 저장</li><li>(5-9) 팀원 계정으로 남의 가입 신청 보기·지우기</li></ul></li>
 <li><b>콘솔에서 미리 시험</b> · Firestore → 규칙 탭 → <b>규칙 플레이그라운드(Rules Playground)</b> → 위치와 동작을 넣고 실행 → '허용/거부' 확인. 예: /reports/아무UID_2026-11-23 · 시뮬레이션 유형 get · 인증 켜고 다른 UID → 거부되면 정상</li></ol>
 <div class="tip"><b>정리</b>수강생이 할 일은 세 가지예요. ① 권한표를 우리말로 채우기 ② 프롬프트로 규칙 받기 ③ 다른 계정으로 막히는지 확인. 규칙 코드를 외우거나 읽어 낼 필요는 없어요. Claude가 붙여 주는 한 줄 설명만 훑어보면 돼요.</div>
 </div>
 
 <div class="card" id="appx"><h2>부록 · 복사해서 쓰는 원문</h2>
-<h3>A. Firestore 보안 규칙 (5-3에서 게시)</h3>
-<p style="color:var(--sub);font-size:14px;margin:-4px 0 8px">어렵게 느껴지면 → <a href="#rulesEasy">보안 규칙 쉽게 이해하기</a></p>
+<h3>A. Firestore 보안 규칙 (5-3에서 게시 · 5-9 가입 신청까지 포함)</h3>
+<p style="color:var(--sub);font-size:14px;margin:-4px 0 8px">어렵게 느껴지면 → <a href="#rulesEasy">보안 규칙 쉽게 이해하기</a> · 5-9를 하지 않아도 이 규칙 그대로 써도 돼요 (신청 화면이 없으면 joinRequests가 비어 있을 뿐이에요)</p>
 <div class="prompt"><div class="ph"><span>Firestore 규칙 전체</span><button class="copy" data-target="r_fs">복사</button></div><pre class="code" id="r_fs">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -485,10 +511,37 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    function validName(n) {
+      return n is string &amp;&amp; n.size() &gt;= 1 &amp;&amp; n.size() &lt;= 20;
+    }
+
+    // 팀원 명단: 팀장이 앱에서 '가입 신청'을 승인할 때만 새로 추가 (고치기·지우기는 콘솔에서)
     match /members/{email} {
       allow read: if isAdmin()
         || (isSignedIn() &amp;&amp; request.auth.token.email == email);
-      allow write: if false;
+      allow create: if isAdmin()
+        &amp;&amp; request.resource.data.keys().hasOnly(['name'])
+        &amp;&amp; validName(request.resource.data.name);
+      allow update, delete: if false;
+    }
+
+    // 가입 신청: 로그인한 사람이 자기 이메일로만 신청. 팀장은 읽고 승인(삭제)하거나 거절(삭제)
+    match /joinRequests/{email} {
+      function validRequest() {
+        let d = request.resource.data;
+        return request.auth.token.email_verified == true
+          &amp;&amp; request.auth.token.email == email
+          &amp;&amp; d.keys().hasOnly(['email', 'name', 'uid', 'requestedAt'])
+          &amp;&amp; d.email == email
+          &amp;&amp; d.uid == request.auth.uid
+          &amp;&amp; validName(d.name)
+          &amp;&amp; d.requestedAt == request.time
+          &amp;&amp; !exists(/databases/$(database)/documents/members/$(email));
+      }
+
+      allow create, update: if isSignedIn() &amp;&amp; validRequest();
+      allow read, delete: if isAdmin()
+        || (isSignedIn() &amp;&amp; request.auth.token.email == email);
     }
 
     match /reports/{reportId} {
@@ -520,12 +573,15 @@ service cloud.firestore {
 }</pre></div>
 <h3>B. 데이터 구조</h3>
 <table><tr><th>컬렉션</th><th>문서 ID</th><th>필드</th><th>누가 만드나</th></tr>
-<tr><td>members</td><td>Google 이메일</td><td>name</td><td>운영자가 콘솔에서</td></tr>
+<tr><td>members</td><td>Google 이메일</td><td>name</td><td>운영자가 콘솔에서 · 5-9부터는 팀장이 승인할 때 앱에서</td></tr>
+<tr><td>joinRequests (5-9)</td><td>Google 이메일</td><td>email, name, uid, requestedAt</td><td>신청자 본인 (승인·거절하면 지워져요)</td></tr>
 <tr><td>admins</td><td>팀장 UID</td><td>role</td><td>운영자가 콘솔에서</td></tr>
 <tr><td>reports</td><td>uid_주차 (예: abc123_2026-11-23)</td><td>uid, email, name, week, done, plan, issue, updatedAt</td><td>팀원 본인</td></tr></table>
 <h3>C. 막히면</h3>
 <table><tr><th>이럴 때</th><th>이렇게 해 보세요</th></tr>
-<tr><td>로그인했는데 "팀원 명단에 없어요"</td><td>members 문서 ID가 로그인한 Google 이메일과 똑같은지(대소문자·공백), 새로고침</td></tr>
+<tr><td>로그인했는데 "팀원 명단에 없어요"</td><td>members 문서 ID가 로그인한 Google 이메일과 똑같은지(대소문자·공백), 새로고침. 5-9를 했다면 이 화면 대신 '팀원 가입 신청'이 나와야 해요. 배포 전에 열어 둔 화면이면 새로고침(휴대폰은 탭을 닫고 다시 열기)</td></tr>
+<tr><td>(5-9) 가입 신청했는데 팀장 화면에 안 떠요</td><td>Firestore → joinRequests에 신청자 이메일 문서가 있는지. 없으면 신청자가 예전 화면을 보고 있던 거예요(새로고침 후 다시 신청). 있는데 안 뜨면 leader.html 새로고침, 5-9 규칙을 게시했는지</td></tr>
+<tr><td>(5-9) 신청·승인하면 permission 오류</td><td>5-9 규칙(부록 A)을 게시했는지, 승인하는 사람이 admins에 있는지, 이름이 1~20자인지, 신청자가 이미 명단에 있지 않은지</td></tr>
 <tr><td>휴대폰(카톡에서 연 링크)에서 로그인하면 "Unable to process request due to missing initial state…" 영어 화면</td><td>로그인 창(firebaseapp.com)이 앱 화면과 끊긴 거예요. <b>사용자 안내</b>: 그 탭을 닫고 Safari·Chrome 주소창에 web.app 주소를 직접 넣어 다시 로그인(카톡 안에서는 ⋯ → 다른 브라우저로 열기). <b>근본 해결</b>: ① Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → OAuth 2.0 클라이언트(Web client) → 승인된 리디렉션 URI에 <code>https://내프로젝트ID.web.app/__/auth/handler</code> 추가 ② Code 탭에 "두 HTML의 firebaseConfig에서 authDomain을 내프로젝트ID.web.app 으로 바꾸고 다시 배포해 줘". ①을 먼저 해야 redirect_uri_mismatch 오류가 안 나요</td></tr>
 <tr><td>저장하면 permission 오류</td><td>규칙을 게시했는지, 필드가 여덟 개 그대로인지, name이 명단의 이름과 같은지, 문서 ID가 "uid_주차"인지</td></tr>
 <tr><td>지난주 불러오기가 "보고가 없어요"</td><td>지난주에 '이번 주 계획'을 써서 저장했는지, 주차가 월요일 날짜인지</td></tr>
