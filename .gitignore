@@ -1,8 +1,14 @@
 # Firebase 배포 캐시
 .firebase/
-# 실습 3 음원: 저작권 때문에 저장소에 올리지 않아요
-music/
-*.mp3
-*.wav
+# 비밀 값 / 개인 파일 (절대 올리지 않음)
+.env
+.env.*
+*.key
+*.pem
+serviceAccount*.json
+private/
+# 로그 / 운영체제 파일
+*.log
+node_modules/
 Thumbs.db
 .DS_Store

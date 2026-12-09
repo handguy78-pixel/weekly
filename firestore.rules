@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 기본값: 모두 거부. 컬렉션을 만들 때 필요한 규칙만 아래에 추가하세요.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
