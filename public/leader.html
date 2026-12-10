@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주간보고 취합</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>주간보고 취합 (팀장)</h1>
+    <a href="index.html">보고 쓰기 화면</a>
+  </header>
+
+  <section>
+    <h2>주차</h2>
+    <button type="button">◀</button>
+    <strong>2026-12-07 (월) 주</strong>
+    <button type="button">▶</button>
+    <input type="date" value="2026-12-07">
+  </section>
+
+  <section style="display:flex; gap:1rem;">
+    <div><strong>제출</strong><br>3명</div>
+    <div><strong>미제출</strong><br>2명</div>
+    <div><strong>이슈</strong><br>2건</div>
+  </section>
+
+  <section>
+    <button type="button">한 번에 합치기</button>
+    <button type="button">복사</button>
+    <button type="button">CSV 내려받기</button>
+  </section>
+
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr><th>이름</th><th>지난주 실적</th><th>이번 주 계획</th><th>이슈·요청</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>김하나</td>
+        <td>로그인 화면 시안 작성<br>고객 문의 12건 처리</td>
+        <td>시안 수정 후 팀 공유<br>문의 응대 매뉴얼 정리</td>
+        <td>디자인 도구 라이선스 연장 필요</td>
+      </tr>
+      <tr>
+        <td>박둘</td>
+        <td>결제 오류 3건 수정</td>
+        <td>결제 테스트 자동화</td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td>이셋</td>
+        <td>월간 통계 정리</td>
+        <td>통계 대시보드 초안</td>
+        <td>원본 데이터 접근 권한 요청</td>
+      </tr>
+      <tr>
+        <td>최넷</td>
+        <td colspan="3">미제출</td>
+      </tr>
+      <tr>
+        <td>정다섯</td>
+        <td colspan="3">미제출</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

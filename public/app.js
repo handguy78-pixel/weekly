@@ -1,6 +1,1 @@
-import { firebaseConfig } from "./firebase-config.js";
-
-document.getElementById("status").textContent =
-  firebaseConfig.projectId === "YOUR_PROJECT_ID"
-    ? "firebase-config.js 를 채워 주세요."
-    : "Firebase 프로젝트: " + firebaseConfig.projectId;
+// 뼈대 단계: 아직 동작 없음. (3번에서 Google 로그인, 4번부터 저장·불러오기를 붙입니다)
