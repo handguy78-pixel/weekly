@@ -137,3 +137,12 @@ tr.missing td:first-child { color: var(--text); }
 td.pre { white-space: pre-wrap; word-break: break-word; }
 td .email { display: block; color: var(--sub); font-size: 12px; }
 .stat-sub { margin-top: 6px; color: var(--sub); font-size: 13px; word-break: keep-all; }
+
+.hint { margin: 8px 0 0; color: var(--sub); font-size: 13px; }
+
+.status-label { font-size: 14px; color: var(--sub); }
+.status-label.submitted { color: var(--accent); }
+.status-label.draft { color: #FACC15; }
+.list .st { margin-left: 6px; font-size: 12px; color: var(--sub); }
+.list .st.submitted { color: var(--accent); }
+.list .st.draft { color: #FACC15; }

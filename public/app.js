@@ -117,6 +117,13 @@ const MAX_LEN = 2000;
 let me = null;       // { uid, email, name }
 let week = "";       // 지금 보고 있는 주의 월요일
 let loadToken = 0;   // 늦게 도착한 응답이 화면을 덮지 않게
+const STATUS_TEXT = { draft: "임시저장", submitted: "제출됨" };
+
+function setStatusLabel(status) {
+  const el = $("statusLabel");
+  el.className = "status-label" + (status ? " " + status : "");
+  el.textContent = status ? "상태: " + STATUS_TEXT[status] : "아직 저장하지 않았어요";
+}
 
 function startReports(user, email, name) {
   me = { uid: user.uid, email, name };
@@ -129,6 +136,7 @@ function clearReports() {
   loadToken++;
   $("reportList").replaceChildren();
   for (const id of ["doneInput", "planInput", "issueInput"]) $(id).value = "";
+  setStatusLabel("");
 }
 
 async function setWeek(monday) {
@@ -144,6 +152,7 @@ async function loadWeek() {
   $("draftNote").hidden = true;
   const inputs = ["doneInput", "planInput", "issueInput"].map($);
   inputs.forEach((el) => (el.value = ""));
+  setStatusLabel("");
   try {
     const snap = await getDocs(query(
       collection(db, "reports"),
@@ -156,6 +165,7 @@ async function loadWeek() {
       $("doneInput").value = d.done ?? "";
       $("planInput").value = d.plan ?? "";
       $("issueInput").value = d.issue ?? "";
+      setStatusLabel(d.status === "submitted" ? "submitted" : "draft"); // 상태가 없는 옛 보고는 임시저장으로 본다
     }
   } catch (err) {
     console.error(err);
@@ -168,18 +178,24 @@ async function refreshList() {
   const list = $("reportList");
   try {
     const snap = await getDocs(query(collection(db, "reports"), where("uid", "==", me.uid)));
-    const weeks = snap.docs.map((d) => d.data().week).sort().reverse();
+    const items = snap.docs
+      .map((d) => ({ week: d.data().week, status: d.data().status === "submitted" ? "submitted" : "draft" }))
+      .sort((a, b) => (a.week < b.week ? 1 : -1));
     list.replaceChildren();
-    if (weeks.length === 0) {
+    if (items.length === 0) {
       const li = document.createElement("li");
       li.textContent = "아직 쓴 보고가 없어요";
       list.append(li);
       return;
     }
-    for (const w of weeks) {
+    for (const { week: w, status: st } of items) {
       const li = document.createElement("li");
       const label = document.createElement("span");
       label.textContent = `${w} 주`;
+      const badge = document.createElement("small");
+      badge.className = "st " + st;
+      badge.textContent = STATUS_TEXT[st];
+      label.append(badge);
       const btns = document.createElement("span");
       btns.className = "btns";
       const open = document.createElement("button");
@@ -214,7 +230,13 @@ async function deleteReport(w) {
   }
 }
 
-async function saveReport() {
+// status: "draft"(임시저장, 나만 보임) 또는 "submitted"(제출, 팀장에게 보임)
+function statusNow() {
+  const el = $("statusLabel");
+  return el.classList.contains("submitted") ? "submitted" : el.classList.contains("draft") ? "draft" : "";
+}
+
+async function saveReport(status) {
   const done = $("doneInput").value;
   const plan = $("planInput").value;
   const issue = $("issueInput").value;
@@ -226,8 +248,10 @@ async function saveReport() {
     showToast(`각 칸은 ${MAX_LEN}자까지 쓸 수 있어요`, true);
     return;
   }
-  const btn = $("saveBtn");
-  btn.disabled = true;
+  if (status === "draft" && statusNow() === "submitted" &&
+      !confirm("이미 제출한 보고예요.\n임시저장하면 팀장 화면에서 사라져요. 계속할까요?")) return;
+  const btns = [$("draftBtn"), $("saveBtn")];
+  btns.forEach((b) => (b.disabled = true));
   try {
     await setDoc(doc(db, "reports", `${me.uid}_${week}`), {
       uid: me.uid,
@@ -237,16 +261,18 @@ async function saveReport() {
       done,
       plan,
       issue,
+      status,
       updatedAt: serverTimestamp()
     });
-    showToast("저장했어요");
+    showToast(status === "submitted" ? "제출했어요. 팀장 화면에 보여요" : "임시저장했어요. 팀장에게는 보이지 않아요");
+    setStatusLabel(status);
     $("draftNote").hidden = true;
     await refreshList();
   } catch (err) {
     console.error(err);
     showToast("저장하지 못했어요. 명단과 로그인 상태를 확인해 주세요", true);
   } finally {
-    btn.disabled = false;
+    btns.forEach((b) => (b.disabled = false));
   }
 }
 
@@ -325,9 +351,9 @@ const byName = (a, b) => a.name.localeCompare(b.name, "ko") || a.email.localeCom
 async function loadLeaderTable() {
   const token = ++leaderToken;
   try {
-    // 그 주의 보고는 week 조건 하나로, 명단은 전체를 불러온다. 정렬은 화면에서.
+    // 그 주의 제출된 보고(week + status)와 명단 전체를 불러온다. 임시저장본은 규칙이 막아서 읽을 수 없다. 정렬은 화면에서.
     const [reportSnap, memberSnap] = await Promise.all([
-      getDocs(query(collection(db, "reports"), where("week", "==", leaderWeek))),
+      getDocs(query(collection(db, "reports"), where("week", "==", leaderWeek), where("status", "==", "submitted"))),
       getDocs(collection(db, "members"))
     ]);
     if (token !== leaderToken) return;
@@ -423,7 +449,8 @@ if (page === "leader") {
 
 if (page === "member") {
   $("loadLastBtn").addEventListener("click", () => me && loadLastPlan());
-  $("saveBtn").addEventListener("click", saveReport);
+  $("draftBtn").addEventListener("click", () => me && saveReport("draft"));
+  $("saveBtn").addEventListener("click", () => me && saveReport("submitted"));
   $("prevWeek").addEventListener("click", () => me && setWeek(addDays(week, -7)));
   $("nextWeek").addEventListener("click", () => me && setWeek(addDays(week, 7)));
   $("weekDate").addEventListener("change", (e) => {

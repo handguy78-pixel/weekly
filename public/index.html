@@ -64,7 +64,12 @@
           <textarea rows="4" id="issueInput" maxlength="2000"></textarea>
         </section>
 
-        <button type="button" class="primary" id="saveBtn">저장</button>
+        <div class="row">
+          <button type="button" id="draftBtn">임시저장</button>
+          <button type="button" class="primary" id="saveBtn">제출</button>
+          <span id="statusLabel" class="status-label"></span>
+        </div>
+        <p class="hint">임시저장은 나만 볼 수 있어요. 제출을 눌러야 팀장 화면에 보여요.</p>
       </main>
 
       <aside class="card">

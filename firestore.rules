@@ -38,7 +38,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // 주간보고: 문서 ID는 {내 uid}_{주차}. 내 것만 쓰고 고치고 지운다. 팀장은 읽기만.
+    // 주간보고: 문서 ID는 {내 uid}_{주차}. 내 것만 쓰고 고치고 지운다. 팀장은 제출된 것만 읽기.
     match /reports/{reportId} {
       function isMine() {
         return resource.data.uid == request.auth.uid;
@@ -47,7 +47,7 @@ service cloud.firestore {
       function validReport() {
         let d = request.resource.data;
         return reportId == request.auth.uid + '_' + d.week
-          && d.keys().hasOnly(['uid', 'email', 'name', 'week', 'done', 'plan', 'issue', 'updatedAt'])
+          && d.keys().hasOnly(['uid', 'email', 'name', 'week', 'done', 'plan', 'issue', 'status', 'updatedAt'])
           && d.uid == request.auth.uid
           && d.email == request.auth.token.email
           && d.name == memberName()
@@ -56,12 +56,15 @@ service cloud.firestore {
           && d.done is string && d.done.size() <= 2000
           && d.plan is string && d.plan.size() <= 2000
           && d.issue is string && d.issue.size() <= 2000
+          && d.status in ['draft', 'submitted']
           && d.updatedAt == request.time;
       }
 
       allow create: if isMember() && validReport();
       allow update: if isMember() && isMine() && validReport();
-      allow read: if isAdmin() || (isMember() && isMine());
+      // 팀장은 제출된 보고만 읽는다. 임시저장(draft)은 본인만 읽는다.
+      allow read: if (isAdmin() && resource.data.status == 'submitted')
+        || (isMember() && isMine());
       allow delete: if isMember() && isMine();
     }
   }
