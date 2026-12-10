@@ -81,6 +81,16 @@ figure:hover .zoomhint{opacity:1}
 #lightbox .lb-nav{position:fixed;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;border-radius:12px;background:rgba(42,47,90,.8);color:#fff;font-size:26px;cursor:pointer}
 #lightbox .lb-prev{left:10px}#lightbox .lb-next{right:10px}
 #lightbox .lb-nav:hover{background:#5B3DF5}
+</style><style id="tocArrowsCss">
+nav.toc .tocbox{position:relative;max-width:1040px;margin:0 auto}
+nav.toc .tocbox>.wrap{max-width:none;scroll-behavior:smooth}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc .tocbtn{position:absolute;top:0;bottom:0;width:64px;display:flex;align-items:center;border:0;padding:0 8px;cursor:pointer;z-index:2;background:none;transition:opacity .2s}
+nav.toc .tocbtn.l{left:0;justify-content:flex-start;background:linear-gradient(90deg,#F5F3FE 55%,rgba(245,243,254,0))}
+nav.toc .tocbtn.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,#F5F3FE 55%,rgba(245,243,254,0))}
+nav.toc .tocbtn span{width:34px;height:34px;border-radius:50%;background:#5B3DF5;color:#fff;display:grid;place-items:center;font:800 18px/1 Pretendard,system-ui;box-shadow:0 4px 12px rgba(91,61,245,.35)}
+nav.toc .tocbtn:hover span{background:#4B30E1;transform:scale(1.08)}
+nav.toc .tocbtn.off{opacity:0;pointer-events:none}
 </style></head><body>
 <div class="top"><div class="in"><small>NEXT AI · 지금 시작하는 바이브코딩 · 실습 2</small><h1>업무 자동화 도구 + 대시보드<br>주간보고 취합기를 바이브코딩 7단계로</h1><p>Google 로그인 · 팀원 명단 · 지난주 계획 불러오기 · 팀장 취합 · 복사 · CSV · 미제출자 · 8주 대시보드 · 배포까지</p></div></div>
 <nav class="toc" data-lb="1"><div class="wrap"><a href="#map">지도</a><a href="#pick">고르기</a><a href="#folders">폴더 구조</a><a href="#rescue">막히면·완성본</a><a href="#s0">0 준비</a><a href="#s1">1 기획</a><a href="#s2">2 질문</a><a href="#s3">3 설계</a><a href="#s4">4 쪼개기</a><a href="#s51">5-1 뼈대</a><a href="#s52">5-2 디자인</a><a href="#s53">5-3 로그인·명단</a><a href="#s54">5-4 작성·저장</a><a href="#s55">5-5 불러오기</a><a href="#s56">5-6 팀장 화면</a><a href="#s57">5-7 합치기·CSV</a><a href="#s58">5-8 대시보드</a><a href="#s59">5-9 가입 신청</a><a href="#s6">6 점검</a><a href="#s7">7 배포·도입</a><a href="#rulesEasy">보안 규칙 쉽게</a><a href="#appx">부록</a></div></nav>
@@ -170,7 +180,7 @@ figure:hover .zoomhint{opacity:1}
 </div>
 
 <div class="card" id="rescue"><h2>막히면 · 비상용 완성본</h2>
-<p>강의 시연에서 끝까지 동작을 확인한 완성 코드예요. 통째로 베끼기보다 <b>내 파일과 비교해서 고치는 데</b> 쓰세요. AI가 만든 내 코드는 시연 앱과 모양이 조금 다를 수 있지만, 기능과 데이터 이름, 보안 규칙은 같아요.</p>
+<p>강의 시연에서 끝까지 동작을 확인한 완성 코드예요. 통째로 베끼기보다 <b>내 파일과 비교해서 고치는 데</b> 쓰세요. AI가 만든 내 코드는 시연 앱과 모양이 조금 다를 수 있어요. 기능이 체크리스트대로 되면 성공이에요.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px">
 <a href="https://practice2-weekly-report.web.app/download/practice2-final.zip" style="background:#5B3DF5;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 18px">⬇ 완성본 내려받기 (practice2-final.zip)</a>
 <a href="https://practice2-weekly-report.web.app" target="_blank" rel="noopener" style="background:#fff;color:#5B3DF5;border:1px solid #DAD3FA;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 18px">완성 앱 열어 보기 ↗</a></div>
@@ -601,6 +611,7 @@ service cloud.firestore {
 <tr><td>reports</td><td>uid_주차 (예: abc123_2026-11-23)</td><td>uid, email, name, week, done, plan, issue, updatedAt</td><td>팀원 본인</td></tr></table>
 <h3>C. 막히면</h3>
 <table><tr><th>이럴 때</th><th>이렇게 해 보세요</th></tr>
+<tr><td>PowerShell에서 "스크립트를 실행할 수 없으므로…" (빨간 글씨)</td><td>Windows가 npm·firebase 실행을 막은 거예요. PowerShell에 <code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code> → Y → 창 다시 열기</td></tr>
 <tr><td>로그인했는데 "팀원 명단에 없어요"</td><td>members 문서 ID가 로그인한 Google 이메일과 똑같은지(대소문자·공백), 새로고침. 5-9를 했다면 이 화면 대신 '팀원 가입 신청'이 나와야 해요. 배포 전에 열어 둔 화면이면 새로고침(휴대폰은 탭을 닫고 다시 열기)</td></tr>
 <tr><td>(5-9) 가입 신청했는데 팀장 화면에 안 떠요</td><td>Firestore → joinRequests에 신청자 이메일 문서가 있는지. 없으면 신청자가 예전 화면을 보고 있던 거예요(새로고침 후 다시 신청). 있는데 안 뜨면 leader.html 새로고침, 5-9 규칙을 게시했는지</td></tr>
 <tr><td>(5-9) 신청·승인하면 permission 오류</td><td>5-9 규칙(부록 A)을 게시했는지, 승인하는 사람이 admins에 있는지, 이름이 1~20자인지, 신청자가 이미 명단에 있지 않은지</td></tr>
@@ -649,6 +660,21 @@ document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',a
     if (!lb.classList.contains('on')) return;
     if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'z' || e.key === 'Z') toggle();
   });
+})();
+</script>
+<script id="tocArrows">
+(function(){
+  var nav=document.querySelector('nav.toc'); if(!nav) return; var w=nav.querySelector('.wrap'); if(!w||nav.querySelector('.tocbox')) return;
+  var box=document.createElement('div'); box.className='tocbox'; nav.insertBefore(box,w); box.appendChild(w);
+  function mk(c,t,label){ var b=document.createElement('button'); b.type='button'; b.className='tocbtn '+c; b.setAttribute('aria-label',label); b.title=label; b.innerHTML='<span>'+t+'</span>'; box.appendChild(b); return b; }
+  var L=mk('l','‹','이전 탭 보기'), R=mk('r','›','다음 탭 보기');
+  function step(){ return Math.max(160, w.clientWidth*0.6); }
+  L.addEventListener('click',function(){ w.scrollBy({left:-step(),behavior:'smooth'}); });
+  R.addEventListener('click',function(){ w.scrollBy({left:step(),behavior:'smooth'}); });
+  function upd(){ var max=w.scrollWidth-w.clientWidth-2; L.classList.toggle('off', w.scrollLeft<=2); R.classList.toggle('off', w.scrollLeft>=max); }
+  w.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd);
+  w.addEventListener('wheel',function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX) && w.scrollWidth>w.clientWidth){ w.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+  upd(); setTimeout(upd,300);
 })();
 </script>
 </body></html>

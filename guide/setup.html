@@ -90,11 +90,21 @@ a.dl:hover{border-color:#5B3DF5;background:#F0EDFE}
 a.dl.main{background:#5B3DF5;color:#fff;border-color:#5B3DF5}
 a.dl.main:hover{background:#4B30E1}
 .linktbl td:first-child{font-weight:700;white-space:nowrap}
-@media(max-width:760px){.pic{grid-template-columns:1fr}}</style></head>
+@media(max-width:760px){.pic{grid-template-columns:1fr}}</style><style id="tocArrowsCss">
+nav.toc .tocbox{position:relative;max-width:1040px;margin:0 auto}
+nav.toc .tocbox>.wrap{max-width:none;scroll-behavior:smooth}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc .tocbtn{position:absolute;top:0;bottom:0;width:64px;display:flex;align-items:center;border:0;padding:0 8px;cursor:pointer;z-index:2;background:none;transition:opacity .2s}
+nav.toc .tocbtn.l{left:0;justify-content:flex-start;background:linear-gradient(90deg,#F5F3FE 55%,rgba(245,243,254,0))}
+nav.toc .tocbtn.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,#F5F3FE 55%,rgba(245,243,254,0))}
+nav.toc .tocbtn span{width:34px;height:34px;border-radius:50%;background:#5B3DF5;color:#fff;display:grid;place-items:center;font:800 18px/1 Pretendard,system-ui;box-shadow:0 4px 12px rgba(91,61,245,.35)}
+nav.toc .tocbtn:hover span{background:#4B30E1;transform:scale(1.08)}
+nav.toc .tocbtn.off{opacity:0;pointer-events:none}
+</style></head>
 <body>
 <div class="top"><div class="in"><small>NEXT AI · 지금 시작하는 바이브코딩 · 강의 전에 해 오기</small><h1>실습 전 프로그램 세팅</h1><p>Claude 데스크톱 앱 · Git · Firebase CLI · GitHub 로그인까지, 약 25분이면 끝나요</p>
 <div class="os" role="tablist"><button id="bw" class="on" onclick="setOS('win')">Windows</button><button id="bm" onclick="setOS('mac')">Mac</button></div></div></div>
-<nav class="toc"><div class="wrap"><a href="#map">그림</a><a href="#links">링크</a><a href="#t1">1 계정</a><a href="#t2">2 Claude 앱</a><a href="#t3">3 Git</a><a href="#t4">4 도구 준비</a><a href="#t5">5 Code 탭</a><a href="#auto">★ 한 번에 설치</a><a href="#t6">6 Firebase CLI</a><a href="#t7">7 Firebase 로그인</a><a href="#t8">8 GitHub 연결</a><a href="#t9">9 최종 점검</a><a href="#help">막히면</a></div></nav>
+<nav class="toc"><div class="wrap"><a href="#map">그림</a><a href="#links">링크</a><a href="#t0">0 정리</a><a href="#t1">1 계정</a><a href="#t2">2 Claude 앱</a><a href="#t3">3 Git</a><a href="#t4">4 Node.js·GitHub CLI</a><a href="#t5">5 Code 탭</a><a href="#auto">★ 한 번에 설치</a><a href="#t6">6 Firebase CLI</a><a href="#t7">7 Firebase 로그인</a><a href="#t8">8 GitHub 연결</a><a href="#t9">9 최종 점검</a><a href="#help">막히면</a></div></nav>
 <div class="wrap">
 
 <div class="card" id="map">
@@ -105,8 +115,8 @@ a.dl.main:hover{background:#4B30E1}
 <div class="tool"><div class="ic">🤖</div><div><b>Claude 데스크톱 앱 · Code 탭</b><span>요리 도우미 로봇. 내 폴더에서 직접 파일을 만들고 명령을 실행해요</span></div></div>
 <div class="tool"><div class="ic">💾</div><div><b>Git</b><span>세이브 버튼. 단계마다 "여기까지 저장(커밋)"해 둬요</span></div></div>
 <div class="tool"><div class="ic">🚚</div><div><b>Firebase CLI</b><span>배달 트럭. 완성한 사이트를 Firebase 가게로 실어 날라요</span></div></div>
-<div class="tool win"><div class="ic">🔩</div><div><b>Node.js</b><span>배달 트럭을 조립하는 공구 (Windows만)</span></div></div>
-<div class="tool mac"><div class="ic">🔑</div><div><b>GitHub CLI (gh)</b><span>금고 열쇠를 Mac에 걸어 두는 도구 (Mac만)</span></div></div>
+<div class="tool"><div class="ic">🔩</div><div><b>Node.js</b><span>배달 트럭(Firebase CLI)을 조립하는 공구</span></div></div>
+<div class="tool"><div class="ic">🔑</div><div><b>GitHub CLI (gh)</b><span>금고(GitHub) 열쇠를 내 컴퓨터에 걸어 두는 도구</span></div></div>
 </div>
 <div class="cloud">
 <div class="arrow">커밋 · 푸시 ↓</div>
@@ -117,7 +127,7 @@ a.dl.main:hover{background:#4B30E1}
 </div></div>
 <h3>누가 하는지 표시를 봐 주세요</h3>
 <p><span class="who me">내가 클릭</span> 화면에서 직접 누르기 · <span class="who ai">Claude에게 부탁</span> 프롬프트 복사해서 보내기 · <span class="who tm">터미널 한 줄</span> 질문에 답해야 해서 내가 직접 입력하는 명령</p>
-<div class="tip"><b>빠른 길</b>Claude 앱 Code 탭을 연 뒤에는 <a href="#auto">★ 한 번에 점검·설치</a> 프롬프트 하나로 Git·Node.js·Firebase CLI 확인과 설치를 맡길 수 있어요.</div>
+<div class="tip"><b>빠른 길</b>Claude 앱 Code 탭을 연 뒤에는 <a href="#auto">★ 한 번에 점검·설치</a> 프롬프트 하나로 Git·Node.js·GitHub CLI·Firebase CLI 확인과 설치를 맡길 수 있어요.</div>
 <div class="tip"><b>먼저</b>위쪽에서 <strong>Windows</strong> 또는 <strong>Mac</strong>을 골라 주세요. 고른 컴퓨터에 맞는 설명만 보여요.</div>
 </div>
 
@@ -128,10 +138,39 @@ a.dl.main:hover{background:#4B30E1}
 <tr><td>GitHub</td><td><div class="dls" style="margin:0"><a class="dl" href="https://github.com/signup" target="_blank" rel="noopener">가입하기 ↗</a><a class="dl" href="https://github.com/new" target="_blank" rel="noopener">새 저장소 만들기 ↗</a></div></td></tr>
 <tr><td>Firebase</td><td><div class="dls" style="margin:0"><a class="dl" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase 콘솔 ↗</a></div></td></tr>
 <tr><td>Git</td><td><div class="dls" style="margin:0"><span class="win"><a class="dl main" href="https://git-scm.com/install/windows" target="_blank" rel="noopener">Git for Windows 다운로드 ↗</a></span><span class="mac" style="color:var(--sub)">따로 받지 않아요. 3단계에서 터미널에 <code>git --version</code></span></div></td></tr>
-<tr class="win"><td>Node.js</td><td><div class="dls" style="margin:0"><a class="dl main" href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js LTS 다운로드 ↗</a></div></td></tr>
-<tr class="mac"><td>GitHub CLI</td><td><div class="dls" style="margin:0"><a class="dl main" href="https://github.com/cli/cli/releases/latest" target="_blank" rel="noopener">GitHub CLI 최신 버전 (macOS_universal.pkg) ↗</a></div></td></tr>
+<tr><td>Node.js</td><td><div class="dls" style="margin:0"><a class="dl main" href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js LTS 다운로드 ↗</a></div></td></tr>
+<tr><td>GitHub CLI</td><td><div class="dls" style="margin:0"><span class="win"><a class="dl main" href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI 다운로드 (Windows .msi) ↗</a></span><span class="mac"><a class="dl main" href="https://github.com/cli/cli/releases/latest" target="_blank" rel="noopener">GitHub CLI 최신 버전 (macOS_universal.pkg) ↗</a></span></div></td></tr>
 <tr><td>Firebase CLI</td><td><div class="dls" style="margin:0"><span style="color:var(--sub)">따로 받지 않아요. 6단계에서 <span class="win">Claude가 설치</span><span class="mac">터미널 한 줄로 설치</span></span></div></td></tr>
 </table></div>
+
+<section class="step" id="t0"><div class="sh"><span class="no">0</span><div><div class="ph2">정리</div><h2>깨끗하게 시작하기 (이미 설치된 게 있다면)</h2></div><span class="min">약 10분</span></div>
+<div class="win"><h3>먼저 · 깨끗하게 시작하기 (Windows)</h3>
+<div class="kid"><b>쉽게 말하면</b>새 요리를 시작하기 전에 부엌을 싹 치우는 거예요. 예전에 깔아 둔 도구가 섞여 있으면 어느 게 문제인지 찾기 어려워요. 그래서 <strong>다 치우고 → 새것으로 다시 설치</strong>해요.</div>
+<div class="warn"><b>회사 업무에 쓰는 PC라면</b> Git·Node.js를 지우면 다른 프로그램이 멈출 수 있어요. 이때는 지우지 말고 그대로 쓰고, 문제가 생길 때만 다시 설치하세요. 깨끗한 설치는 약 20분이 걸려서 <b>수업 전에 미리</b> 해 오는 걸 권해요.</div>
+<h3>① 모두 지우기</h3>
+<ol class="todo">
+<li><b>프로그램 지우기</b> · 설정 → 앱 → <b>설치된 앱</b> → 검색창에 하나씩 입력 → 오른쪽 <b>⋯</b> → <b>제거</b>: <b>Claude</b>, <b>GitHub CLI</b>, <b>Node.js</b>, <b>Git</b></li>
+<li><b>GitHub 열쇠 지우기</b> · 시작 메뉴 → <b>자격 증명 관리자</b> → Windows 자격 증명 → <code>git:https://github.com</code> 항목 → <b>제거</b> (없으면 건너뛰기)</li>
+<li><b>남은 폴더 지우기</b> · 탐색기 주소창에 아래를 하나씩 붙여 넣고, 열리면 그 폴더를 지우기 (없으면 건너뛰기)<br><code>%APPDATA%\npm</code> · <code>%APPDATA%\npm-cache</code> · <code>%APPDATA%\Claude</code> (Claude 앱 설정. 지우면 앱에 다시 로그인해요)</li>
+<li><b>PC 다시 시작</b></li>
+</ol>
+<h3>② 새로 설치하기 · 이 순서대로</h3>
+<table><tr><th>순서</th><th>설치</th><th>자세한 방법</th></tr>
+<tr><td>1</td><td><b>Claude 데스크톱 앱</b> · 예전 설치 파일 말고 claude.com/download에서 <b>새로 다운로드</b></td><td><a href="#t2">2단계</a></td></tr>
+<tr><td>2</td><td><b>Git</b></td><td><a href="#t3">3단계</a></td></tr>
+<tr><td>3</td><td><b>Node.js</b> · <b>GitHub CLI</b> · PowerShell 스크립트 허용</td><td><a href="#t4">4단계</a></td></tr>
+<tr><td>4</td><td><b>Firebase CLI</b></td><td><a href="#t6">6단계</a></td></tr>
+<tr><td>5</td><td><b>로그인 연결</b> · firebase login, gh auth login</td><td><a href="#t7">7·8단계</a></td></tr></table>
+<div class="chk"><b>확인</b>다시 설치한 뒤 9단계 최종 점검에서 프로그램 버전이 모두 나온다</div>
+
+</div>
+<div class="mac">
+<div class="kid"><b>쉽게 말하면</b>새 요리를 시작하기 전에 부엌을 치워요. Mac은 Claude 앱만 새로 설치하면 돼요.</div>
+<ol class="todo"><li>터미널에서 <code>git --version</code>, <code>node --version</code>, <code>gh --version</code>, <code>firebase --version</code>으로 지금 상태 확인</li>
+<li><b>Claude 앱</b>: 응용 프로그램 폴더에서 Claude를 휴지통으로 옮기기 → 2단계에서 새로 받은 파일로 설치</li>
+<li><b>Git</b>은 Mac 시스템 도구라 지우지 않아요</li>
+<li>예전에 로그인한 계정을 정리하려면 터미널에서 <code>firebase logout</code>, <code>gh auth logout --hostname github.com</code></li></ol>
+</div></section>
 
 <section class="step" id="t1"><div class="sh"><span class="no">1</span><div><div class="ph2">계정 준비</div><h2>계정 세 개 확인하기</h2></div><span class="min">약 5분</span></div>
 <div class="kid"><b>쉽게 말하면</b>수업에 들어갈 출입증 세 장을 미리 받아 두는 거예요.</div>
@@ -145,6 +184,7 @@ a.dl.main:hover{background:#4B30E1}
 
 <section class="step" id="t2"><div class="sh"><span class="no">2</span><div><div class="ph2">설치</div><h2>Claude 데스크톱 앱 설치</h2></div><span class="min">약 3분</span></div>
 <div class="kid"><b>쉽게 말하면</b>요리 도우미 로봇을 우리 집 부엌에 들여놓는 거예요. 웹 채팅은 남의 부엌에서 요리하는 것이라, 내 컴퓨터에 설치를 못 해 줘요.</div>
+<div class="warn"><b>이미 Claude 앱이 깔려 있다면</b> 0단계처럼 먼저 지우고, 예전 설치 파일이 아니라 <b>아래 버튼으로 새로 받은 파일</b>로 설치하세요. 오래된 앱에는 Code 탭의 터미널·브라우저가 없을 수 있어요.</div>
 <div class="dls win"><a class="dl main" href="https://claude.ai/api/desktop/win32/x64/setup/latest/redirect" target="_blank" rel="noopener">Windows 설치 파일 받기 ↗</a><a class="dl" href="https://claude.ai/api/desktop/win32/arm64/setup/latest/redirect" target="_blank" rel="noopener">ARM 노트북용 ↗</a><a class="dl" href="https://claude.com/download" target="_blank" rel="noopener">다운로드 페이지 ↗</a></div>
 <ol class="todo win">
 <li>위 버튼으로 <b>Windows 설치 파일</b> 받기 (Surface 등 ARM 노트북은 'ARM 노트북용')<span class="who me">내가 클릭</span></li>
@@ -183,25 +223,45 @@ a.dl.main:hover{background:#4B30E1}
 </div>
 <div class="chk"><b>확인</b><span class="win">시작 메뉴에 Git Bash가 생겼다</span><span class="mac">터미널에서 git --version이 숫자를 보여 준다</span></div></section>
 
-<section class="step" id="t4"><div class="sh"><span class="no">4</span><div><div class="ph2">설치</div><h2><span class="win">Node.js 설치 (트럭 조립 공구)</span><span class="mac">GitHub CLI 설치 (금고 열쇠 도구)</span></h2></div><span class="min">약 3분</span></div>
-<div class="win">
-<div class="kid"><b>쉽게 말하면</b>배달 트럭(Firebase CLI)을 조립하려면 공구 상자가 필요해요. Node.js가 그 공구 상자예요.</div>
-<ol class="todo">
+<section class="step" id="t4"><div class="sh"><span class="no">4</span><div><div class="ph2">설치</div><h2>Node.js · GitHub CLI 설치 (공구 상자와 금고 열쇠)</h2></div><span class="min">약 5분</span></div>
+<div class="kid"><b>쉽게 말하면</b>두 가지를 챙겨요. <strong>Node.js</strong>는 배달 트럭(Firebase CLI)을 조립하는 공구 상자, <strong>GitHub CLI</strong>는 온라인 금고(GitHub) 열쇠를 내 컴퓨터에 걸어 두는 열쇠고리예요.</div>
+<div class="tip"><b>먼저 점검</b>이미 깔려 있을 수 있어요. <span class="win">PowerShell</span><span class="mac">터미널</span>에 <code>node --version</code>과 <code>gh --version</code>을 입력해 보세요. 숫자(예: v22.x, gh version 2.x)가 나오면 그 프로그램은 건너뛰고, <span class="win">"인식되지 않습니다"</span><span class="mac">"command not found"</span>가 나오면 설치해요.</div>
+<h3>① Node.js 설치</h3>
+<div class="win"><ol class="todo">
 <li>아래 버튼 → <b>LTS</b> 버전의 <b>Windows 설치 프로그램(.msi)</b> 다운로드<span class="who me">내가 클릭</span><div class="dls"><a class="dl main" href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js 다운로드 페이지 ↗</a></div></li>
 <li>설치 화면은 바꾸지 말고 Next → Install → Finish ("Tools for Native Modules" 체크는 하지 않아도 돼요)</li>
-<li>Claude 앱을 완전히 껐다가 다시 켜기</li>
+</ol></div>
+<div class="mac"><ol class="todo">
+<li>아래 버튼 → <b>LTS</b> 버전의 <b>macOS 설치 프로그램(.pkg)</b> 다운로드<span class="who me">내가 클릭</span><div class="dls"><a class="dl main" href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js 다운로드 페이지 ↗</a></div></li>
+<li>받은 .pkg 파일 열기 → 계속 → 동의 → 설치 → Mac 비밀번호 입력 → 닫기</li>
 </ol>
-<div class="chk"><b>확인</b>설치가 끝났다는 창이 나왔다</div>
-</div>
-<div class="mac">
-<div class="kid"><b>쉽게 말하면</b>Mac에 들어 있는 Git은 GitHub 로그인 창을 스스로 띄우지 못해요. GitHub CLI가 GitHub 열쇠를 Mac에 걸어 두는 역할을 해요.</div>
-<ol class="todo">
+<p style="color:var(--sub);font-size:14px;margin:4px 0 10px">Mac은 Firebase CLI를 설치 스크립트로 깔기 때문에 Node.js가 꼭 필요하진 않아요. 다음에 만들 앱에서 자주 쓰니 함께 설치해 둬요.</p></div>
+<h3>② GitHub CLI 설치</h3>
+<div class="win"><ol class="todo">
+<li>아래 버튼 → <b>Download for Windows</b> → 받은 <b>.msi</b> 파일 열기<span class="who me">내가 클릭</span><div class="dls"><a class="dl main" href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI 다운로드 ↗</a></div></li>
+<li>설치 화면은 바꾸지 말고 Next → Install → Finish (관리자 승인 창이 뜨면 '예')</li>
+</ol></div>
+<div class="mac"><ol class="todo">
 <li>아래 버튼 → 페이지 아래 <b>Assets</b>에서 <b>macOS_universal.pkg</b>로 끝나는 파일 다운로드<span class="who me">내가 클릭</span><div class="dls"><a class="dl main" href="https://github.com/cli/cli/releases/latest" target="_blank" rel="noopener">GitHub CLI 최신 버전 ↗</a></div></li>
 <li>받은 .pkg 파일 열기 → 계속 → 설치 → Mac 비밀번호 입력</li>
 <li>"확인되지 않은 개발자" 경고로 열리지 않으면 <b>시스템 설정 → 개인정보 보호 및 보안</b> → 아래쪽 <b>그래도 열기</b></li>
+</ol></div>
+<div class="win"><h3>③ PowerShell 스크립트 허용 (Windows · 한 번만)</h3>
+<div class="kid"><b>쉽게 말하면</b>Windows는 처음엔 PowerShell에서 npm·firebase 같은 도구의 실행을 막아 둬요. "내가 설치한 도구는 써도 돼"라고 한 번만 허락해 줘요.</div>
+<ol class="todo"><li>PowerShell을 열고 아래 한 줄을 붙여 넣고 Enter<span class="who tm">터미널 한 줄</span></li><li>"실행 정책을 변경하시겠습니까?"가 나오면 <b>Y</b> → Enter</li></ol>
+<div class="prompt"><div class="ph"><span>PowerShell · 스크립트 허용</span><button class="copy" data-target="c_policy">복사</button></div><pre class="code" id="c_policy">Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</pre></div>
+<div class="tip"><b>왜 해요?</b>이걸 안 하면 <code>npm</code>이나 <code>firebase</code>를 입력할 때 빨간 글씨로 "이 시스템에서 스크립트를 실행할 수 없으므로…"가 나와요. 내 계정에만 적용되고, 인터넷에서 받은 서명 없는 스크립트는 계속 막아요.</div></div>
+<h3><span class="win">④</span><span class="mac">③</span> 다시 켜고 확인</h3>
+<ol class="todo">
+<li><span class="win">PowerShell 창과 Claude 앱을 완전히 껐다가 다시 켜기 (새 프로그램은 새로 연 창에서만 보여요)</span><span class="mac">터미널 창을 닫고 새로 열기</span></li>
+<li>아래 두 줄을 한 줄씩 입력해서 숫자가 나오는지 보기</li>
 </ol>
-<div class="chk"><b>확인</b>터미널에서 <code>gh --version</code>이 숫자를 보여 준다</div>
-</div></section>
+<div class="prompt"><div class="ph"><span><span class="win">PowerShell</span><span class="mac">터미널</span> · 버전 확인</span><button class="copy" data-target="c_t4ver">복사</button></div><pre class="code" id="c_t4ver">node --version
+npm --version
+gh --version</pre></div>
+<div class="chk"><b>확인</b><code>node --version</code>은 v로 시작하는 숫자, <code>npm --version</code>은 숫자, <code>gh --version</code>은 gh version 숫자를 보여 준다 (빨간 글씨 없이)</div>
+<div class="tip"><b>알아 두기</b>GitHub CLI는 설치만 해 두고, 로그인(<code>gh auth login</code>)은 8단계에서 해요. 5단계 다음의 <a href="#auto">★ 한 번에 점검·설치</a> 프롬프트를 쓰면 Claude가 이 단계도 대신 해 줄 수 있어요.</div>
+</section>
 
 <section class="step" id="t5"><div class="sh"><span class="no">5</span><div><div class="ph2">준비</div><h2>Code 탭에서 실습 폴더 열기</h2></div><span class="min">약 2분</span></div>
 <div class="kid"><b>쉽게 말하면</b>도우미 로봇에게 "오늘은 이 도마 위에서만 요리해"라고 자리를 정해 주는 거예요.</div>
@@ -211,25 +271,35 @@ a.dl.main:hover{background:#4B30E1}
 <li>입력창에 "안녕, 이 폴더 이름 알려 줘"를 보내 보기 → portfolio라고 답하면 성공</li>
 </ol>
 <div class="tip"><b>알아 두기</b>Claude는 파일을 만들거나 명령을 실행하기 전에 허락을 물어요. 무엇을 하려는지 읽어 보고 허락하세요. <strong>터미널</strong>은 Code 탭 안에서 <code>Ctrl</code> + <code>`</code>(숫자 1 왼쪽 키)로 열 수 있어요. 아래 단계에서 "터미널 한 줄"은 여기에 입력해요.</div>
-<div class="chk"><b>확인</b>Code 탭에서 portfolio 폴더가 열려 있고, Ctrl + ` 로 터미널이 열린다</div></section>
+<h3>Code 탭 안에서 터미널과 브라우저 열기</h3>
+<div class="kid"><b>쉽게 말하면</b>Claude 앱 안에 <strong>작업대(터미널)</strong>와 <strong>창문(브라우저)</strong>이 있어요. 앱을 바꾸지 않고 Claude가 한 일을 내 눈으로 바로 확인할 수 있어요.</div>
+<table><tr><th></th><th>터미널</th><th>브라우저</th></tr>
+<tr><td><b>여는 법</b></td><td>세션 위쪽 <b>Terminal</b> 버튼 또는 <code>Ctrl</code> + <code>`</code> (숫자 1 왼쪽 키)</td><td>세션 위쪽 <b>Browser</b> 버튼 또는 <code>Ctrl</code> + <code>Shift</code> + <code>B</code></td></tr>
+<tr><td><b>어디서 열려요</b></td><td>지금 연 실습 폴더에서 열리고, Claude와 같은 환경을 써요</td><td>앱 안의 탭 브라우저. 내 크롬과 따로인 깨끗한 브라우저예요</td></tr>
+<tr><td><b>이럴 때 써요</b></td><td><code>firebase --version</code>, <code>firebase login:list</code>(로그인된 계정), <code>gh auth status</code>, <code>git status</code>를 직접 확인</td><td>배포한 web.app 주소 열기, Google 로그인 시험, Firebase 콘솔 보기</td></tr></table>
+<div class="tip"><b>알아 두기</b>버튼이 안 보이면 버튼 옆 <strong>⋮</strong> 메뉴에서 고르세요. 그래도 없으면 <strong>Help → Check for Updates</strong>로 앱을 최신으로 바꿔요. 앱 안 브라우저는 처음엔 아무 데도 로그인돼 있지 않아요(Google 로그인 창은 떠요). <code>firebase login</code>과 <code>gh auth login</code>은 앱 안 브라우저가 아니라 <strong>내 기본 브라우저(크롬 등)</strong>가 열려요. 채팅의 링크를 처음 누르면 어느 브라우저로 열지 묻는데, <code>Ctrl</code>을 누른 채 클릭하면 내 기본 브라우저로 열려요.</div>
+<div class="chk"><b>확인</b>Code 탭에서 portfolio 폴더가 열려 있고, 터미널(Ctrl + `)과 브라우저(Ctrl + Shift + B)가 열린다</div></section>
 
 <section class="step" id="auto"><div class="sh"><span class="no">★</span><div><div class="ph2">빠른 길 · Code 탭을 연 다음</div><h2>Claude에게 한 번에 점검·설치 맡기기</h2></div><span class="min">약 3~5분</span></div>
 <div class="kid"><b>쉽게 말하면</b>도우미 로봇에게 "부엌에 칼·도마·냄비가 있는지 보고, 없는 것만 사다 놔. 다 되면 목록 보여 줘"라고 한 번에 부탁하는 거예요. 3·4·6단계를 하나씩 하는 대신 쓸 수 있어요.</div>
 <p>Code 탭에서 실습 폴더를 연 뒤(5단계), 아래 프롬프트를 보내요.<span class="who ai">Claude에게 부탁</span></p>
-<div class="prompt"><div class="ph"><span>점검·설치 프롬프트 · Git, Node.js, Firebase CLI</span><button class="copy" data-target="c_auto">복사</button></div><pre id="c_auto">이 컴퓨터에 Git, Node.js, Firebase CLI가 설치되어 있는지 확인하고, 없는 것만 설치해 줘. 끝나면 각각 버전을 보여 줘.
-- 확인 명령: git --version, node --version, npm --version, firebase --version
+<div class="prompt"><div class="ph"><span>점검·설치 프롬프트 · Git, Node.js, GitHub CLI, Firebase CLI</span><button class="copy" data-target="c_auto">복사</button></div><pre id="c_auto">이 컴퓨터에 Git, Node.js, GitHub CLI, Firebase CLI가 설치되어 있는지 확인하고, 없는 것만 설치해 줘. 끝나면 각각 버전을 보여 줘.
+- 확인 명령: git --version, node --version, npm --version, gh --version, firebase --version
 - 이미 있는 것은 다시 설치하지 마
-- Windows라면: Git은 winget install --id Git.Git, Node.js는 winget install --id OpenJS.NodeJS.LTS, Firebase CLI는 npm install -g firebase-tools
-- Mac이라면: Git은 xcode-select --install, Firebase CLI는 curl -sL https://firebase.tools | bash (Node.js는 없어도 돼)
+- git config --global user.name 과 user.email 이 비어 있으면 나에게 이름과 GitHub 가입 이메일을 물어보고 설정해 줘
+- Windows라면: Git은 winget install --id Git.Git, Node.js는 winget install --id OpenJS.NodeJS.LTS, GitHub CLI는 winget install --id GitHub.cli, Firebase CLI는 npm install -g firebase-tools
+- Mac이라면: Git은 xcode-select --install, Node.js는 nodejs.org의 LTS 설치 파일(.pkg), GitHub CLI는 Homebrew가 있으면 brew install gh (없으면 github.com/cli/cli/releases/latest 의 macOS_universal.pkg), Firebase CLI는 curl -sL https://firebase.tools | bash
+- GitHub 로그인(gh auth login)은 네가 실행하지 말고, 내가 터미널에서 입력할 명령과 고를 답을 알려 줘
 - Mac 비밀번호나 관리자 승인이 필요한 명령은 네가 실행하지 말고, 내가 터미널에 붙여 넣을 명령을 알려 줘
 - 설치한 뒤 새 프로그램을 찾지 못하면, Claude 앱을 다시 시작해야 하는지 알려 줘
 - 명령을 실행하기 전에 무엇을 하는지 한 줄씩 알려 줘
 - 마지막에 '프로그램 / 버전 / 상태(이미 있었음 · 새로 설치 · 직접 설치 필요)' 표로 보여 줘</pre></div>
 <table><tr><th>프로그램</th><th>왜 필요해요</th><th>Windows</th><th>Mac</th></tr>
 <tr><td><b>Git</b></td><td>커밋·푸시 (세이브 버튼)</td><td>필요</td><td>필요 (보통 들어 있어요)</td></tr>
-<tr><td><b>Node.js</b></td><td>Firebase CLI를 설치하는 도구</td><td>필요</td><td>없어도 돼요 (설치 스크립트 사용)</td></tr>
+<tr><td><b>Node.js</b></td><td>Firebase CLI를 설치하는 도구</td><td>필요</td><td>권장 (Firebase CLI는 설치 스크립트로 깔아요)</td></tr>
+<tr><td><b>GitHub CLI</b></td><td>GitHub 로그인 열쇠 (push할 때 로그인)</td><td>필요</td><td>필요</td></tr>
 <tr><td><b>Firebase CLI</b></td><td>배포 (배달 트럭)</td><td>필요</td><td>필요</td></tr></table>
-<div class="chk"><b>확인</b>Claude가 보여 준 표에 세 프로그램(Mac은 Git·Firebase CLI)의 버전 숫자가 모두 있다</div>
+<div class="chk"><b>확인</b>Claude가 보여 준 표에 네 프로그램(Git, Node.js, GitHub CLI, Firebase CLI)의 버전 숫자가 모두 있다</div>
 <div class="tip"><b>알아 두기</b><strong>Windows는 Git이 먼저 있어야</strong> Code 탭이 내 컴퓨터에서 일을 시작할 수 있어요. Code 탭이 열리지 않으면 3단계대로 Git만 직접 설치한 뒤 이 프롬프트를 쓰세요. 설치 창(관리자 승인)이 뜨면 '예'를 눌러 주고, Mac 비밀번호는 Claude가 알려 준 명령을 내가 터미널에 직접 입력해요. 설치가 끝나면 <strong>7단계 Firebase 로그인</strong>과 <strong>8단계 GitHub 연결</strong>으로 이어 가세요.</div>
 </section>
 
@@ -259,7 +329,7 @@ firebase --version으로 설치를 확인해 줘.
 <li>브라우저에 "Firebase CLI Login Successful", 터미널에 <b>Success! Logged in as …</b>가 나오면 끝</li>
 </ol>
 <div class="chk"><b>확인</b>터미널에 Success! Logged in as (내 Gmail)</div>
-<div class="tip win"><b>막히면</b>"이 시스템에서 스크립트를 실행할 수 없으므로…"라는 빨간 글씨가 나오면 <code>firebase.cmd login</code>으로 입력하세요.</div></section>
+<div class="tip win"><b>막히면</b>"이 시스템에서 스크립트를 실행할 수 없으므로…"라는 빨간 글씨가 나오면 4단계 ③의 스크립트 허용 한 줄을 실행하고 창을 다시 연 뒤 다시 입력하세요. 급하면 <code>firebase.cmd login</code>으로 입력해도 돼요.</div></section>
 
 <section class="step" id="t8"><div class="sh"><span class="no">8</span><div><div class="ph2">로그인</div><h2>GitHub 연결 (금고 열쇠)</h2></div><span class="min">약 5분</span></div>
 <div class="kid"><b>쉽게 말하면</b>온라인 금고(GitHub)에 내 이름표를 붙이고, 처음 한 번 열쇠를 등록해요. 연습 삼아 빈 세이브 파일 하나를 금고에 맡겨 봐요.</div>
@@ -269,8 +339,9 @@ firebase --version으로 설치를 확인해 줘.
 <li>Repository name: <b>portfolio</b> → <b>Private</b> → README·.gitignore·license는 <b>모두 체크하지 않기</b> → Create repository</li>
 <li>나온 화면의 <b>HTTPS</b> 주소(https://github.com/내아이디/portfolio.git) 복사</li>
 </ol>
-<div class="mac">
-<h3>② Mac에 GitHub 열쇠 걸기<span class="who tm">터미널 한 줄</span></h3>
+<div>
+<h3>② 내 컴퓨터에 GitHub 열쇠 걸기<span class="who tm">터미널 한 줄</span></h3>
+<p><span class="win">PowerShell(또는 Code 탭 터미널 Ctrl + `)</span><span class="mac">터미널</span>에 아래 한 줄을 입력하고, 질문에 이렇게 답해요.</p>
 <div class="prompt"><div class="ph"><span>터미널 · GitHub 로그인</span><button class="copy" data-target="c_ghlogin">복사</button></div><pre class="code" id="c_ghlogin">gh auth login</pre></div>
 <ol class="todo">
 <li>Where do you use GitHub? → <b>GitHub.com</b></li>
@@ -281,14 +352,15 @@ firebase --version으로 설치를 확인해 줘.
 <li>터미널에 <b>Logged in as 내아이디</b>가 나오면 끝</li>
 </ol>
 </div>
-<h3><span class="win">②</span><span class="mac">③</span> 첫 세이브 파일을 금고에 맡기기<span class="who ai">Claude에게 부탁</span></h3>
+<h3>③ 첫 세이브 파일을 금고에 맡기기<span class="who ai">Claude에게 부탁</span></h3>
 <div class="prompt"><div class="ph"><span>첫 커밋·푸시 프롬프트 (괄호 안을 내 정보로 바꾸기)</span><button class="copy" data-target="c_git">복사</button></div><pre id="c_git">Git에 내 이름과 이메일을 설정해 줘: 이름 (내 이름), 이메일 (GitHub 가입 이메일)
+이 폴더 안에 public 폴더를 만들어 줘. 앞으로 화면 파일(HTML)은 모두 여기에 만들어 줘.
 이 폴더를 git 저장소로 만들고, .gitignore에 .firebase/ 를 넣어 줘.
 README.md에 "내 포트폴리오 사이트" 한 줄을 써 줘.
 "첫 커밋" 메시지로 커밋하고, 기본 브랜치 이름은 main으로 해 줘.
 (내 GitHub 저장소 HTTPS 주소) 를 origin으로 연결하고 push해 줘.
 명령을 실행하기 전에 무엇을 하는지 한 줄씩 알려 줘.</pre></div>
-<div class="win"><ol class="todo"><li>push할 때 <b>GitHub 로그인 창</b>이 뜨면 → <b>Sign in with your browser</b> → 브라우저에서 <b>Authorize git-ecosystem</b> → 창이 닫히면 Claude가 계속 진행해요</li></ol></div>
+<div class="win"><ol class="todo"><li>②를 건너뛰었다면 push할 때 <b>GitHub 로그인 창</b>이 떠요. 뜨면 → <b>Sign in with your browser</b> → 브라우저에서 <b>Authorize git-ecosystem</b> → 창이 닫히면 Claude가 계속 진행해요</li></ol></div>
 <div class="chk"><b>확인</b>github.com/내아이디/portfolio 를 새로고침하면 README.md와 .gitignore가 보인다</div></section>
 
 <section class="step" id="t9"><div class="sh"><span class="no">9</span><div><div class="ph2">마무리</div><h2>최종 점검</h2></div><span class="min">약 1분</span></div>
@@ -301,14 +373,17 @@ README.md에 "내 포트폴리오 사이트" 한 줄을 써 줘.
 5. firebase projects:list (에러 없이 목록이 나오면 OK, 비어 있어도 OK)
 6. git remote -v (origin이 내 GitHub 저장소인지)
 7. git status (올리지 않은 변경이 없는지)
+8. node --version
+9. gh --version 과 gh auth status (GitHub에 로그인된 계정)
 문제가 있는 항목은 고치는 방법을 한 줄로 알려 줘. 아무것도 고치지는 마.</pre></div>
 <h3>준비물 체크리스트</h3>
-<div class="prog"><i id="pbar"></i></div><p id="ptxt" style="margin:0 0 6px;color:var(--sub);font-size:14px">0 / 8</p>
+<div class="prog"><i id="pbar"></i></div><p id="ptxt" style="margin:0 0 6px;color:var(--sub);font-size:14px">0 / 9</p>
 <div class="checklist">
 <label><input type="checkbox" data-k="a"><span>Claude Pro 이상 · GitHub · Firebase 콘솔에 로그인된다</span></label>
 <label><input type="checkbox" data-k="b"><span>Claude 앱에 Code 탭이 보인다</span></label>
 <label><input type="checkbox" data-k="c"><span>Git이 설치됐다 (git --version)</span></label>
-<label><input type="checkbox" data-k="d"><span class="win">Node.js가 설치됐다 (node --version)</span><span class="mac">GitHub CLI가 설치됐다 (gh --version)</span></label>
+<label><input type="checkbox" data-k="d"><span>Node.js가 설치됐다 (node --version)</span></label>
+<label><input type="checkbox" data-k="d2"><span>GitHub CLI가 설치되고 로그인됐다 (gh --version, gh auth status)</span></label>
 <label><input type="checkbox" data-k="e"><span>Code 탭에서 portfolio 폴더가 Local로 열린다</span></label>
 <label><input type="checkbox" data-k="f"><span>Firebase CLI가 설치됐다 (firebase --version)</span></label>
 <label><input type="checkbox" data-k="g"><span>Firebase에 로그인됐다 (Success! Logged in as …)</span></label>
@@ -321,12 +396,12 @@ README.md에 "내 포트폴리오 사이트" 한 줄을 써 줘.
 <tr><td>Code 탭이 안 보여요</td><td>Pro 이상 플랜인지, 앱이 최신인지 확인 → 앱 다시 시작</td></tr>
 <tr class="win"><td>Local을 골라도 세션이 시작되지 않아요</td><td>Git을 설치했는지 확인 → Claude 앱을 완전히 껐다 켜기</td></tr>
 <tr><td>"git/node/firebase을(를) 찾을 수 없어요"</td><td>설치 직후라면 Claude 앱을 완전히 껐다 켜기. 그래도 안 되면 해당 단계를 다시</td></tr>
-<tr class="win"><td>"스크립트를 실행할 수 없으므로…" (빨간 글씨)</td><td><code>firebase</code> 대신 <code>firebase.cmd</code>로 입력</td></tr>
+<tr class="win"><td>"스크립트를 실행할 수 없으므로…" (빨간 글씨)</td><td>PowerShell에 <code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code> → Y → 창을 닫고 다시 열기 (4단계 ③). 급하면 <code>npm.cmd</code>, <code>firebase.cmd</code>로 입력</td></tr>
 <tr class="mac"><td>Firebase 설치 중 Password를 물어요</td><td>Mac 로그인 비밀번호를 입력하고 Enter. 글자가 안 보여도 입력되고 있어요</td></tr>
 <tr class="mac"><td>.pkg가 "확인되지 않은 개발자"라며 안 열려요</td><td>시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기</td></tr>
 <tr><td>firebase login 브라우저 창이 안 떠요</td><td>터미널에 나온 긴 주소(https://accounts.google.com/…)를 복사해서 브라우저에 붙여 넣기</td></tr>
 <tr><td>push가 거절돼요 (rejected)</td><td>GitHub 저장소를 README 없이 빈 상태로 만들었는지 확인. 이미 만들었다면 Claude에게 "원격 내용을 먼저 받아서 합친 뒤 다시 push해 줘"</td></tr>
-<tr><td>push에서 Authentication failed</td><td><span class="win">Windows 자격 증명 관리자에서 github.com 항목을 지우고 다시 push</span><span class="mac">터미널에서 gh auth login을 다시 하고, 3번 질문에 Y</span></td></tr>
+<tr><td>push에서 Authentication failed</td><td>터미널에서 <code>gh auth login</code>을 다시 하고, 3번 질문(Authenticate Git…)에 Y<span class="win"> · 그래도 안 되면 Windows 자격 증명 관리자에서 github.com 항목을 지우고 다시 push</span></td></tr>
 <tr><td>회사 노트북이라 설치가 막혀요</td><td>보안 프로그램 때문일 수 있어요. 개인 노트북을 쓰거나 IT 담당자에게 문의</td></tr>
 </table></div>
 </div>
@@ -336,8 +411,23 @@ function setOS(o){document.body.classList.toggle('mac',o==='mac');document.getEl
 try{const s=localStorage.getItem('setup-os');if(s)setOS(s);else if(/Mac/i.test(navigator.platform||navigator.userAgent))setOS('mac')}catch(e){}
 document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).innerText;try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}b.textContent='복사됨';b.classList.add('done');setTimeout(()=>{b.textContent='복사';b.classList.remove('done')},1500);}));
 const cbs=[...document.querySelectorAll('.checklist input')];
-function upd(){const n=cbs.filter(c=>c.checked).length;document.getElementById('pbar').style.width=(n/cbs.length*100)+'%';document.getElementById('ptxt').textContent=n+' / '+cbs.length+(n===cbs.length?' · 준비 끝!':'');cbs.forEach(c=>c.parentElement.classList.toggle('done',c.checked));try{localStorage.setItem('setup-chk',JSON.stringify(cbs.map(c=>c.checked)))}catch(e){}}
-try{const s=JSON.parse(localStorage.getItem('setup-chk')||'[]');cbs.forEach((c,i)=>c.checked=!!s[i])}catch(e){}
+function upd(){const n=cbs.filter(c=>c.checked).length;document.getElementById('pbar').style.width=(n/cbs.length*100)+'%';document.getElementById('ptxt').textContent=n+' / '+cbs.length+(n===cbs.length?' · 준비 끝!':'');cbs.forEach(c=>c.parentElement.classList.toggle('done',c.checked));try{localStorage.setItem('setup-chk2',JSON.stringify(cbs.map(c=>c.checked)))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('setup-chk2')||'[]');cbs.forEach((c,i)=>c.checked=!!s[i])}catch(e){}
 cbs.forEach(c=>c.addEventListener('change',upd));upd();
+</script>
+<script id="tocArrows">
+(function(){
+  var nav=document.querySelector('nav.toc'); if(!nav) return; var w=nav.querySelector('.wrap'); if(!w||nav.querySelector('.tocbox')) return;
+  var box=document.createElement('div'); box.className='tocbox'; nav.insertBefore(box,w); box.appendChild(w);
+  function mk(c,t,label){ var b=document.createElement('button'); b.type='button'; b.className='tocbtn '+c; b.setAttribute('aria-label',label); b.title=label; b.innerHTML='<span>'+t+'</span>'; box.appendChild(b); return b; }
+  var L=mk('l','‹','이전 탭 보기'), R=mk('r','›','다음 탭 보기');
+  function step(){ return Math.max(160, w.clientWidth*0.6); }
+  L.addEventListener('click',function(){ w.scrollBy({left:-step(),behavior:'smooth'}); });
+  R.addEventListener('click',function(){ w.scrollBy({left:step(),behavior:'smooth'}); });
+  function upd(){ var max=w.scrollWidth-w.clientWidth-2; L.classList.toggle('off', w.scrollLeft<=2); R.classList.toggle('off', w.scrollLeft>=max); }
+  w.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd);
+  w.addEventListener('wheel',function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX) && w.scrollWidth>w.clientWidth){ w.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+  upd(); setTimeout(upd,300);
+})();
 </script>
 </body></html>
