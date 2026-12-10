@@ -37,23 +37,23 @@
     <section class="card">
       <h2>주차</h2>
       <div class="row">
-        <button type="button">◀</button>
-        <strong>2026-12-07 (월) 주</strong>
-        <button type="button">▶</button>
-        <input type="date" value="2026-12-07">
+        <button type="button" id="prevWeek">◀</button>
+        <strong id="weekLabel"></strong>
+        <button type="button" id="nextWeek">▶</button>
+        <input type="date" id="weekDate">
       </div>
     </section>
 
     <section class="stats">
-      <div class="stat ok"><div class="label">제출</div><div class="num">3<small>명</small></div></div>
-      <div class="stat miss"><div class="label">미제출</div><div class="num">2<small>명</small></div></div>
-      <div class="stat issue-stat"><div class="label">이슈</div><div class="num">2<small>건</small></div></div>
+      <div class="stat ok"><div class="label">제출</div><div class="num"><span id="numSubmit">0</span><small>명</small></div></div>
+      <div class="stat miss"><div class="label">미제출</div><div class="num"><span id="numMiss">0</span><small>명</small></div><div class="stat-sub" id="missNames"></div></div>
+      <div class="stat issue-stat"><div class="label">이슈·요청</div><div class="num"><span id="numIssue">0</span><small>명</small></div><div class="stat-sub" id="issueNames"></div></div>
     </section>
 
     <section class="actions">
-      <button type="button" class="primary" data-toast="합친 글을 만들었어요 (예시)">한 번에 합치기</button>
-      <button type="button" data-toast="복사했어요 (예시)">복사</button>
-      <button type="button" data-toast="CSV를 내려받아요 (예시)">CSV 내려받기</button>
+      <button type="button" class="primary" data-toast="다음 작업에서 연결해요">한 번에 합치기</button>
+      <button type="button" data-toast="다음 작업에서 연결해요">복사</button>
+      <button type="button" data-toast="다음 작업에서 연결해요">CSV 내려받기</button>
     </section>
 
     <div class="table-wrap">
@@ -61,34 +61,7 @@
         <thead>
           <tr><th>이름</th><th>지난주 실적</th><th>이번 주 계획</th><th>이슈·요청</th></tr>
         </thead>
-        <tbody>
-          <tr>
-            <td>김하나</td>
-            <td>로그인 화면 시안 작성<br>고객 문의 12건 처리</td>
-            <td>시안 수정 후 팀 공유<br>문의 응대 매뉴얼 정리</td>
-            <td class="issue-cell">디자인 도구 라이선스 연장 필요</td>
-          </tr>
-          <tr>
-            <td>박둘</td>
-            <td>결제 오류 3건 수정</td>
-            <td>결제 테스트 자동화</td>
-            <td>-</td>
-          </tr>
-          <tr>
-            <td>이셋</td>
-            <td>월간 통계 정리</td>
-            <td>통계 대시보드 초안</td>
-            <td class="issue-cell">원본 데이터 접근 권한 요청</td>
-          </tr>
-          <tr class="missing">
-            <td>최넷</td>
-            <td colspan="3"><span class="tag-miss">미제출</span></td>
-          </tr>
-          <tr class="missing">
-            <td>정다섯</td>
-            <td colspan="3"><span class="tag-miss">미제출</span></td>
-          </tr>
-        </tbody>
+        <tbody id="reportRows"></tbody>
       </table>
     </div>
     </div>

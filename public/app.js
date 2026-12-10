@@ -286,6 +286,141 @@ async function loadLastPlan() {
   }
 }
 
+/* ---------- 팀장 취합 화면 (읽기 전용) ---------- */
+let leaderWeek = "";
+let leaderToken = 0;
+let leaderActive = false;
+
+// 기본 주차: 가장 최근 금요일이 속한 주의 월요일 (금·토·일이면 이번 주, 월~목이면 지난주)
+function defaultLeaderWeek() {
+  const today = new Date();
+  const monday = mondayOf(today);
+  const day = today.getDay();
+  const afterFriday = day === 5 || day === 6 || day === 0;
+  return ymd(afterFriday ? monday : new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7));
+}
+
+function startLeader() {
+  leaderActive = true;
+  setLeaderWeek(defaultLeaderWeek());
+}
+
+function clearLeader() {
+  leaderActive = false;
+  leaderToken++;
+  $("reportRows").replaceChildren();
+  $("numSubmit").textContent = $("numMiss").textContent = $("numIssue").textContent = "0";
+  $("missNames").textContent = $("issueNames").textContent = "";
+}
+
+async function setLeaderWeek(monday) {
+  leaderWeek = monday;
+  $("weekLabel").textContent = `${monday} (월) 주`;
+  $("weekDate").value = monday;
+  await loadLeaderTable();
+}
+
+const byName = (a, b) => a.name.localeCompare(b.name, "ko") || a.email.localeCompare(b.email);
+
+async function loadLeaderTable() {
+  const token = ++leaderToken;
+  try {
+    // 그 주의 보고는 week 조건 하나로, 명단은 전체를 불러온다. 정렬은 화면에서.
+    const [reportSnap, memberSnap] = await Promise.all([
+      getDocs(query(collection(db, "reports"), where("week", "==", leaderWeek))),
+      getDocs(collection(db, "members"))
+    ]);
+    if (token !== leaderToken) return;
+
+    const reports = reportSnap.docs.map((d) => {
+      const r = d.data();
+      const email = String(r.email || "").toLowerCase();
+      return { email, name: r.name || email, done: r.done || "", plan: r.plan || "", issue: r.issue || "" };
+    });
+    const submitted = new Set(reports.map((r) => r.email));
+    // 비교는 이름이 아니라 이메일로 (members 문서 ID와 보고의 email)
+    const missing = memberSnap.docs
+      .filter((d) => !submitted.has(d.id.toLowerCase()))
+      .map((d) => ({ email: d.id.toLowerCase(), name: d.data().name || d.id }));
+
+    reports.sort(byName);
+    missing.sort(byName);
+    renderLeader(reports, missing);
+  } catch (err) {
+    console.error(err);
+    if (token === leaderToken) showToast("보고를 불러오지 못했어요", true);
+  }
+}
+
+function renderLeader(reports, missing) {
+  // 같은 이름이 둘 이상이면 이름 옆에 이메일을 함께 보여 준다
+  const nameCount = new Map();
+  for (const p of [...reports, ...missing]) nameCount.set(p.name, (nameCount.get(p.name) || 0) + 1);
+  const label = (p) => (nameCount.get(p.name) > 1 ? `${p.name} (${p.email})` : p.name);
+
+  const nameCell = (p) => {
+    const td = document.createElement("td");
+    td.textContent = p.name;
+    if (nameCount.get(p.name) > 1) {
+      const em = document.createElement("span");
+      em.className = "email";
+      em.textContent = p.email;
+      td.append(em);
+    }
+    return td;
+  };
+  const textCell = (text, extraClass) => {
+    const td = document.createElement("td");
+    td.className = "pre" + (extraClass ? " " + extraClass : "");
+    td.textContent = text.trim() ? text : "-";
+    return td;
+  };
+
+  const rows = [];
+  for (const r of reports) {
+    const tr = document.createElement("tr");
+    tr.append(nameCell(r), textCell(r.done), textCell(r.plan), textCell(r.issue, r.issue.trim() ? "issue-cell" : ""));
+    rows.push(tr);
+  }
+  for (const m of missing) {
+    const tr = document.createElement("tr");
+    tr.className = "missing";
+    const td = document.createElement("td");
+    td.colSpan = 3;
+    const tag = document.createElement("span");
+    tag.className = "tag-miss";
+    tag.textContent = "미제출";
+    td.append(tag);
+    tr.append(nameCell(m), td);
+    rows.push(tr);
+  }
+  if (rows.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.textContent = "이 주차에는 보고도, 등록된 명단도 없어요";
+    tr.append(td);
+    rows.push(tr);
+  }
+  $("reportRows").replaceChildren(...rows);
+
+  const withIssue = reports.filter((r) => r.issue.trim());
+  $("numSubmit").textContent = String(reports.length);
+  $("numMiss").textContent = String(missing.length);
+  $("numIssue").textContent = String(withIssue.length);
+  $("missNames").textContent = missing.map(label).join(", ");
+  $("issueNames").textContent = withIssue.map(label).join(", ");
+}
+
+if (page === "leader") {
+  $("prevWeek").addEventListener("click", () => leaderActive && setLeaderWeek(addDays(leaderWeek, -7)));
+  $("nextWeek").addEventListener("click", () => leaderActive && setLeaderWeek(addDays(leaderWeek, 7)));
+  $("weekDate").addEventListener("change", (e) => {
+    if (!leaderActive || !e.target.value) return;
+    setLeaderWeek(ymd(mondayOf(parseYmd(e.target.value))));
+  });
+}
+
 if (page === "member") {
   $("loadLastBtn").addEventListener("click", () => me && loadLastPlan());
   $("saveBtn").addEventListener("click", saveReport);
@@ -300,8 +435,10 @@ if (page === "member") {
 /* ---------- 팀장 화면 ---------- */
 async function handleLeader(user) {
   $("userLabel").textContent = user.email;
+  // 관리자인지는 admins 컬렉션에 내 uid와 같은 ID의 문서가 있는지로 확인
   if (await exists("admins", user.uid)) {
     showView("viewApp");
+    startLeader();
     return;
   }
   $("deniedUid").textContent = user.uid;
@@ -324,6 +461,7 @@ onAuthStateChanged(auth, async (user) => {
   const adminBar = $("adminBar");
   if (adminBar) adminBar.hidden = true;
   if (page === "member") clearReports();
+  if (page === "leader") clearLeader();
   if (!user) {
     $("userLabel").textContent = "";
     $("loginBtn").textContent = "로그인";
