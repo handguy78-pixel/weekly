@@ -475,13 +475,29 @@ function showCombined() {
 async function copyCombined() {
   const text = showCombined();
   if (text === null) return;
+  // 1순위: 클립보드 API, 막히면 2순위: 글 칸을 선택해 복사 명령 실행
   try {
     await navigator.clipboard.writeText(text);
     showToast("합친 글을 복사했어요");
+    return;
+  } catch (err) {
+    console.warn("clipboard API 실패, 대체 방식으로 복사합니다", err);
+  }
+  const box = $("combinedText");
+  box.readOnly = false;
+  box.focus();
+  box.select();
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
   } catch {
-    const box = $("combinedText");
-    box.focus();
-    box.select();
+    ok = false;
+  }
+  box.readOnly = true;
+  if (ok) {
+    showToast("합친 글을 복사했어요");
+  } else {
     showToast("자동 복사가 막혀 있어요. 선택된 글을 Ctrl+C로 복사해 주세요", true);
   }
 }
