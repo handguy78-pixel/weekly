@@ -9,53 +9,59 @@
 <body>
   <header>
     <h1>우리 팀 주간보고</h1>
-    <span>김하나 님 (kim@example.com)</span>
-    <button type="button">로그인</button>
+    <span class="user">김하나 님 (kim@example.com)</span>
+    <button type="button" data-toast="로그인은 3번 작업에서 연결해요">로그인</button>
     <a href="leader.html">팀장 취합 화면</a>
   </header>
 
-  <div style="display:flex; gap:2rem; align-items:flex-start;">
-    <main style="flex:2;">
-      <section>
-        <h2>주차</h2>
+  <div class="wrap">
+    <section class="card">
+      <h2>주차</h2>
+      <div class="row">
         <button type="button">◀</button>
         <strong>2026-12-07 (월) 주</strong>
         <button type="button">▶</button>
         <input type="date" value="2026-12-07">
-      </section>
+      </div>
+    </section>
 
-      <section>
-        <h2>지난주 실적</h2>
-        <button type="button">지난주 계획 불러오기</button>
-        <br>
-        <textarea rows="6" cols="60">- 로그인 화면 시안 작성
+    <div class="layout">
+      <main>
+        <section class="card">
+          <div class="head-row">
+            <h2>지난주 실적</h2>
+            <button type="button" data-toast="지난주 계획을 불러왔어요 (예시)">지난주 계획 불러오기</button>
+          </div>
+          <textarea rows="6">- 로그인 화면 시안 작성
 - 고객 문의 12건 처리</textarea>
-      </section>
+        </section>
 
-      <section>
-        <h2>이번 주 계획</h2>
-        <textarea rows="6" cols="60">- 시안 수정 후 팀 공유
+        <section class="card">
+          <h2>이번 주 계획</h2>
+          <textarea rows="6">- 시안 수정 후 팀 공유
 - 문의 응대 매뉴얼 정리</textarea>
-      </section>
+        </section>
 
-      <section>
-        <h2>이슈·요청</h2>
-        <textarea rows="4" cols="60">디자인 도구 라이선스 연장 필요</textarea>
-      </section>
+        <section class="card issue">
+          <h2>이슈·요청</h2>
+          <textarea rows="4">디자인 도구 라이선스 연장 필요</textarea>
+        </section>
 
-      <button type="button">저장</button>
-    </main>
+        <button type="button" class="primary" data-toast="저장했어요 (예시)">저장</button>
+      </main>
 
-    <aside style="flex:1;">
-      <h2>내가 쓴 보고</h2>
-      <ul>
-        <li>2026-12-07 주 <button type="button">열기</button> <button type="button">삭제</button></li>
-        <li>2026-11-30 주 <button type="button">열기</button> <button type="button">삭제</button></li>
-        <li>2026-11-23 주 <button type="button">열기</button> <button type="button">삭제</button></li>
-      </ul>
-    </aside>
+      <aside class="card">
+        <h2>내가 쓴 보고</h2>
+        <ul class="list">
+          <li><span>2026-12-07 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
+          <li><span>2026-11-30 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
+          <li><span>2026-11-23 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
+        </ul>
+      </aside>
+    </div>
   </div>
 
+  <div id="toast" role="status"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
