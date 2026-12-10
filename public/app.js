@@ -2,7 +2,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {
+  getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc,
+  collection, query, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -87,6 +90,172 @@ async function handleMember(user) {
   const name = memberSnap.data().name || email;
   $("userLabel").textContent = `${name} 님 (${email})`;
   showView("viewApp");
+  startReports(user, email, name);
+}
+
+/* ---------- 주차 계산 (내 컴퓨터의 연·월·일 기준) ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function parseYmd(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function mondayOf(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay(); // 일요일 0 → 6일 전 월요일
+  d.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+  return d;
+}
+function addDays(s, n) {
+  const d = parseYmd(s);
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+}
+
+/* ---------- 내 보고 (팀원 화면) ---------- */
+const MAX_LEN = 2000;
+let me = null;       // { uid, email, name }
+let week = "";       // 지금 보고 있는 주의 월요일
+let loadToken = 0;   // 늦게 도착한 응답이 화면을 덮지 않게
+
+function startReports(user, email, name) {
+  me = { uid: user.uid, email, name };
+  setWeek(ymd(mondayOf(new Date())));
+  refreshList();
+}
+
+function clearReports() {
+  me = null;
+  loadToken++;
+  $("reportList").replaceChildren();
+  for (const id of ["doneInput", "planInput", "issueInput"]) $(id).value = "";
+}
+
+async function setWeek(monday) {
+  week = monday;
+  $("weekLabel").textContent = `${week} (월) 주`;
+  $("weekDate").value = week;
+  await loadWeek();
+}
+
+// 문서 ID로 바로 읽지 않고, uid + week 조건으로 찾는다 (없는 문서를 바로 읽으면 규칙이 막는다)
+async function loadWeek() {
+  const token = ++loadToken;
+  const inputs = ["doneInput", "planInput", "issueInput"].map($);
+  inputs.forEach((el) => (el.value = ""));
+  try {
+    const snap = await getDocs(query(
+      collection(db, "reports"),
+      where("uid", "==", me.uid),
+      where("week", "==", week)
+    ));
+    if (token !== loadToken) return;
+    if (!snap.empty) {
+      const d = snap.docs[0].data();
+      $("doneInput").value = d.done ?? "";
+      $("planInput").value = d.plan ?? "";
+      $("issueInput").value = d.issue ?? "";
+    }
+  } catch (err) {
+    console.error(err);
+    if (token === loadToken) showToast("보고를 불러오지 못했어요", true);
+  }
+}
+
+// 목록은 uid 조건만으로 불러오고, 정렬은 화면에서 한다
+async function refreshList() {
+  const list = $("reportList");
+  try {
+    const snap = await getDocs(query(collection(db, "reports"), where("uid", "==", me.uid)));
+    const weeks = snap.docs.map((d) => d.data().week).sort().reverse();
+    list.replaceChildren();
+    if (weeks.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "아직 쓴 보고가 없어요";
+      list.append(li);
+      return;
+    }
+    for (const w of weeks) {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = `${w} 주`;
+      const btns = document.createElement("span");
+      btns.className = "btns";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.textContent = "열기";
+      open.addEventListener("click", () => setWeek(w));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "삭제";
+      del.addEventListener("click", () => deleteReport(w));
+      btns.append(open, del);
+      li.append(label, btns);
+      list.append(li);
+    }
+  } catch (err) {
+    console.error(err);
+    showToast("보고 목록을 불러오지 못했어요", true);
+  }
+}
+
+async function deleteReport(w) {
+  if (!confirm(`${w} 주 보고를 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+  try {
+    await deleteDoc(doc(db, "reports", `${me.uid}_${w}`));
+    showToast("삭제했어요");
+    if (w === week) await loadWeek();
+    await refreshList();
+  } catch (err) {
+    console.error(err);
+    showToast("삭제하지 못했어요", true);
+  }
+}
+
+async function saveReport() {
+  const done = $("doneInput").value;
+  const plan = $("planInput").value;
+  const issue = $("issueInput").value;
+  if (![done, plan, issue].some((v) => v.trim())) {
+    showToast("내용을 한 칸 이상 적어 주세요", true);
+    return;
+  }
+  if ([done, plan, issue].some((v) => v.length > MAX_LEN)) {
+    showToast(`각 칸은 ${MAX_LEN}자까지 쓸 수 있어요`, true);
+    return;
+  }
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  try {
+    await setDoc(doc(db, "reports", `${me.uid}_${week}`), {
+      uid: me.uid,
+      email: me.email,
+      name: me.name,
+      week,
+      done,
+      plan,
+      issue,
+      updatedAt: serverTimestamp()
+    });
+    showToast("저장했어요");
+    await refreshList();
+  } catch (err) {
+    console.error(err);
+    showToast("저장하지 못했어요. 명단과 로그인 상태를 확인해 주세요", true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+if (page === "member") {
+  $("saveBtn").addEventListener("click", saveReport);
+  $("prevWeek").addEventListener("click", () => me && setWeek(addDays(week, -7)));
+  $("nextWeek").addEventListener("click", () => me && setWeek(addDays(week, 7)));
+  $("weekDate").addEventListener("change", (e) => {
+    if (!me || !e.target.value) return;
+    setWeek(ymd(mondayOf(parseYmd(e.target.value)))); // 고른 날짜가 속한 주의 월요일로
+  });
 }
 
 /* ---------- 팀장 화면 ---------- */
@@ -115,6 +284,7 @@ if (copyBtn) {
 onAuthStateChanged(auth, async (user) => {
   const adminBar = $("adminBar");
   if (adminBar) adminBar.hidden = true;
+  if (page === "member") clearReports();
   if (!user) {
     $("userLabel").textContent = "";
     $("loginBtn").textContent = "로그인";

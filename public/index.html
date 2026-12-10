@@ -36,10 +36,10 @@
     <section class="card">
       <h2>주차</h2>
       <div class="row">
-        <button type="button">◀</button>
-        <strong>2026-12-07 (월) 주</strong>
-        <button type="button">▶</button>
-        <input type="date" value="2026-12-07">
+        <button type="button" id="prevWeek">◀</button>
+        <strong id="weekLabel"></strong>
+        <button type="button" id="nextWeek">▶</button>
+        <input type="date" id="weekDate">
       </div>
     </section>
 
@@ -48,33 +48,27 @@
         <section class="card">
           <div class="head-row">
             <h2>지난주 실적</h2>
-            <button type="button" data-toast="지난주 계획을 불러왔어요 (예시)">지난주 계획 불러오기</button>
+            <button type="button" id="loadLastBtn" data-toast="지난주 계획 불러오기는 다음 작업에서 연결해요">지난주 계획 불러오기</button>
           </div>
-          <textarea rows="6">- 로그인 화면 시안 작성
-- 고객 문의 12건 처리</textarea>
+          <textarea rows="6" id="doneInput" maxlength="2000"></textarea>
         </section>
 
         <section class="card">
           <h2>이번 주 계획</h2>
-          <textarea rows="6">- 시안 수정 후 팀 공유
-- 문의 응대 매뉴얼 정리</textarea>
+          <textarea rows="6" id="planInput" maxlength="2000"></textarea>
         </section>
 
         <section class="card issue">
           <h2>이슈·요청</h2>
-          <textarea rows="4">디자인 도구 라이선스 연장 필요</textarea>
+          <textarea rows="4" id="issueInput" maxlength="2000"></textarea>
         </section>
 
-        <button type="button" class="primary" data-toast="저장했어요 (예시)">저장</button>
+        <button type="button" class="primary" id="saveBtn">저장</button>
       </main>
 
       <aside class="card">
         <h2>내가 쓴 보고</h2>
-        <ul class="list">
-          <li><span>2026-12-07 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
-          <li><span>2026-11-30 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
-          <li><span>2026-11-23 주</span><span class="btns"><button type="button">열기</button><button type="button" class="danger" data-toast="삭제했어요 (예시)">삭제</button></span></li>
-        </ul>
+        <ul class="list" id="reportList"></ul>
       </aside>
     </div>
     </div>
