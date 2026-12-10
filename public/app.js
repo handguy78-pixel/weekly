@@ -333,6 +333,9 @@ function startLeader() {
 
 function clearLeader() {
   leaderActive = false;
+  leaderReports = [];
+  $("combinedWrap").hidden = true;
+  $("combinedText").value = "";
   leaderToken++;
   $("reportRows").replaceChildren();
   $("numSubmit").textContent = $("numMiss").textContent = $("numIssue").textContent = "0";
@@ -345,6 +348,8 @@ async function setLeaderWeek(monday) {
   $("weekDate").value = monday;
   await loadLeaderTable();
 }
+
+let leaderReports = []; // 지금 화면에 보이는 제출된 보고 (이름순)
 
 const byName = (a, b) => a.name.localeCompare(b.name, "ko") || a.email.localeCompare(b.email);
 
@@ -379,6 +384,8 @@ async function loadLeaderTable() {
 }
 
 function renderLeader(reports, missing) {
+  leaderReports = reports;
+  $("combinedWrap").hidden = true; // 주차나 내용이 바뀌면 이전에 합친 글은 숨긴다
   // 같은 이름이 둘 이상이면 이름 옆에 이메일을 함께 보여 준다
   const nameCount = new Map();
   for (const p of [...reports, ...missing]) nameCount.set(p.name, (nameCount.get(p.name) || 0) + 1);
@@ -438,7 +445,80 @@ function renderLeader(reports, missing) {
   $("issueNames").textContent = withIssue.map(label).join(", ");
 }
 
+/* ---- 한 번에 합치기 / 복사 / CSV ---- */
+// 줄바꿈이 있는 글은 둘째 줄부터 들여써서 항목이 구분되게 한다
+const indentLines = (text) => (text.trim() ? text.trim().split(/\r?\n/).join("\n    ") : "-");
+
+function buildCombinedText() {
+  const lines = [`[${leaderWeek} 주] 주간보고 제출 ${leaderReports.length}명`, ""];
+  for (const r of leaderReports) {
+    lines.push(`■ ${r.name}`);
+    lines.push(`- 지난주 실적: ${indentLines(r.done)}`);
+    lines.push(`- 이번 주 계획: ${indentLines(r.plan)}`);
+    lines.push(`- 이슈·요청: ${indentLines(r.issue)}`);
+    lines.push("");
+  }
+  return lines.join("\n").trimEnd();
+}
+
+function showCombined() {
+  if (leaderReports.length === 0) {
+    showToast("제출된 보고가 없어요", true);
+    return null;
+  }
+  const text = buildCombinedText();
+  $("combinedText").value = text;
+  $("combinedWrap").hidden = false;
+  return text;
+}
+
+async function copyCombined() {
+  const text = showCombined();
+  if (text === null) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("합친 글을 복사했어요");
+  } catch {
+    const box = $("combinedText");
+    box.focus();
+    box.select();
+    showToast("자동 복사가 막혀 있어요. 선택된 글을 Ctrl+C로 복사해 주세요", true);
+  }
+}
+
+// 큰따옴표로 감싸고, 칸 안의 큰따옴표는 두 개로. 앞 공백을 빼고 = + - @ 로 시작하면 맨 앞에 작은따옴표를 붙여 수식 실행을 막는다
+function csvCell(value) {
+  let v = String(value ?? "");
+  if (/^[=+\-@]/.test(v.trimStart())) v = "'" + v;
+  return `"${v.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv() {
+  if (leaderReports.length === 0) {
+    showToast("제출된 보고가 없어요", true);
+    return;
+  }
+  const header = ["주차", "이름", "이메일", "지난주 실적", "이번 주 계획", "이슈·요청"];
+  const rows = leaderReports.map((r) => [leaderWeek, r.name, r.email, r.done, r.plan, r.issue]);
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }); // BOM: 엑셀에서 한글이 깨지지 않게
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `주간보고_${leaderWeek}.csv`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("CSV를 내려받았어요");
+}
+
 if (page === "leader") {
+  $("combineBtn").addEventListener("click", () => {
+    if (showCombined() !== null) showToast("합친 글을 만들었어요");
+  });
+  $("copyBtn").addEventListener("click", copyCombined);
+  $("csvBtn").addEventListener("click", downloadCsv);
   $("prevWeek").addEventListener("click", () => leaderActive && setLeaderWeek(addDays(leaderWeek, -7)));
   $("nextWeek").addEventListener("click", () => leaderActive && setLeaderWeek(addDays(leaderWeek, 7)));
   $("weekDate").addEventListener("change", (e) => {

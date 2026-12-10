@@ -51,9 +51,14 @@
     </section>
 
     <section class="actions">
-      <button type="button" class="primary" data-toast="다음 작업에서 연결해요">한 번에 합치기</button>
-      <button type="button" data-toast="다음 작업에서 연결해요">복사</button>
-      <button type="button" data-toast="다음 작업에서 연결해요">CSV 내려받기</button>
+      <button type="button" class="primary" id="combineBtn">한 번에 합치기</button>
+      <button type="button" id="copyBtn">복사</button>
+      <button type="button" id="csvBtn">CSV 내려받기</button>
+    </section>
+
+    <section class="card" id="combinedWrap" hidden>
+      <h2>합친 글</h2>
+      <textarea id="combinedText" rows="14" readonly></textarea>
     </section>
 
     <div class="table-wrap">
