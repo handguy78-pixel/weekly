@@ -141,6 +141,7 @@ async function setWeek(monday) {
 // 문서 ID로 바로 읽지 않고, uid + week 조건으로 찾는다 (없는 문서를 바로 읽으면 규칙이 막는다)
 async function loadWeek() {
   const token = ++loadToken;
+  $("draftNote").hidden = true;
   const inputs = ["doneInput", "planInput", "issueInput"].map($);
   inputs.forEach((el) => (el.value = ""));
   try {
@@ -239,6 +240,7 @@ async function saveReport() {
       updatedAt: serverTimestamp()
     });
     showToast("저장했어요");
+    $("draftNote").hidden = true;
     await refreshList();
   } catch (err) {
     console.error(err);
@@ -248,7 +250,44 @@ async function saveReport() {
   }
 }
 
+// 7일 전 월요일 주차의 내 보고에서 plan(이번 주 계획)을 '지난주 실적' 칸에 초안으로 채운다
+async function loadLastPlan() {
+  const lastWeek = addDays(week, -7);
+  const thisWeek = week;
+  const token = loadToken;
+  const btn = $("loadLastBtn");
+  btn.disabled = true;
+  try {
+    const snap = await getDocs(query(
+      collection(db, "reports"),
+      where("uid", "==", me.uid),
+      where("week", "==", lastWeek)
+    ));
+    if (token !== loadToken || thisWeek !== week) return; // 그 사이 주차가 바뀌었으면 중단
+    if (snap.empty) {
+      showToast("지난주 보고가 없어요");
+      return;
+    }
+    const plan = snap.docs[0].data().plan ?? "";
+    if (!plan.trim()) {
+      showToast("지난주 보고에 이번 주 계획이 비어 있어요");
+      return;
+    }
+    const done = $("doneInput");
+    if (done.value.trim() && !confirm("지난주 실적 칸에 이미 쓴 글이 있어요.\n불러온 계획으로 바꿀까요?")) return;
+    done.value = plan;
+    $("draftNote").hidden = false;
+    showToast("지난주 계획을 불러왔어요");
+  } catch (err) {
+    console.error(err);
+    showToast("지난주 계획을 불러오지 못했어요", true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 if (page === "member") {
+  $("loadLastBtn").addEventListener("click", () => me && loadLastPlan());
   $("saveBtn").addEventListener("click", saveReport);
   $("prevWeek").addEventListener("click", () => me && setWeek(addDays(week, -7)));
   $("nextWeek").addEventListener("click", () => me && setWeek(addDays(week, 7)));
