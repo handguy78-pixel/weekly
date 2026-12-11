@@ -34,6 +34,11 @@
     </div>
 
     <div id="viewApp" hidden>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabBtnWeekly">주간 취합</button>
+      <button type="button" class="tab" id="tabBtnDash">대시보드</button>
+    </div>
+
     <section class="card">
       <h2>주차</h2>
       <div class="row">
@@ -44,6 +49,7 @@
       </div>
     </section>
 
+    <div id="tabWeekly">
     <section class="stats">
       <div class="stat ok"><div class="label">제출</div><div class="num"><span id="numSubmit">0</span><small>명</small></div></div>
       <div class="stat miss"><div class="label">미제출</div><div class="num"><span id="numMiss">0</span><small>명</small></div><div class="stat-sub" id="missNames"></div></div>
@@ -68,6 +74,29 @@
         </thead>
         <tbody id="reportRows"></tbody>
       </table>
+    </div>
+    </div>
+
+    <div id="tabDash" hidden>
+      <section class="stats four">
+        <div class="stat ok"><div class="label">고른 주 제출률</div><div class="num"><span id="dRate">-</span></div><div class="stat-sub" id="dRateSub"></div></div>
+        <div class="stat"><div class="label">8주 평균 제출률</div><div class="num"><span id="dAvg">-</span></div><div class="stat-sub" id="dAvgSub"></div></div>
+        <div class="stat issue-stat"><div class="label">고른 주 이슈·요청</div><div class="num"><span id="dIssue">-</span></div><div class="stat-sub" id="dIssueSub"></div></div>
+        <div class="stat miss"><div class="label">2주 연속 미제출</div><div class="num"><span id="dMiss2">-</span></div><div class="stat-sub" id="dMiss2Names"></div></div>
+      </section>
+
+      <section class="charts">
+        <div class="card"><h2>주별 제출률</h2><div class="bars" id="barsRate"></div></div>
+        <div class="card"><h2>주별 이슈·요청 건수</h2><div class="bars" id="barsIssue"></div></div>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="dHead"></thead>
+          <tbody id="dRows"></tbody>
+        </table>
+      </div>
+      <p class="hint">지금 명단 기준으로 계산해요. 명단에 나중에 들어온 사람은 그 전 주가 미제출로 보여요</p>
     </div>
     </div>
   </div>

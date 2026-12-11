@@ -333,6 +333,10 @@ function startLeader() {
 
 function clearLeader() {
   leaderActive = false;
+  dashToken++;
+  $("dRows").replaceChildren();
+  $("barsRate").replaceChildren();
+  $("barsIssue").replaceChildren();
   leaderReports = [];
   $("combinedWrap").hidden = true;
   $("combinedText").value = "";
@@ -347,6 +351,7 @@ async function setLeaderWeek(monday) {
   $("weekLabel").textContent = `${monday} (월) 주`;
   $("weekDate").value = monday;
   await loadLeaderTable();
+  if (dashActive) await loadDashboard(); // 주차 고르기는 두 탭이 같이 쓴다
 }
 
 let leaderReports = []; // 지금 화면에 보이는 제출된 보고 (이름순)
@@ -445,6 +450,180 @@ function renderLeader(reports, missing) {
   $("issueNames").textContent = withIssue.map(label).join(", ");
 }
 
+/* ---------- 대시보드 탭 (읽기 전용, 새로 저장하는 데이터 없음) ---------- */
+let dashActive = false;
+let dashToken = 0;
+const DASH_WEEKS = 8;
+const LOW_RATE = 0.7; // 70% 아래는 빨간 막대
+
+const shortWeek = (w) => `${w.slice(5, 7)}/${w.slice(8)}`;
+const pct = (r) => Math.round(r * 100);
+function signed(n, unit) {
+  if (n === 0) return "변동 없음";
+  return `${n > 0 ? "▲" : "▼"}${Math.abs(n)}${unit}`;
+}
+function setDashTab(name) {
+  dashActive = name === "dash";
+  $("tabWeekly").hidden = dashActive;
+  $("tabDash").hidden = !dashActive;
+  $("tabBtnWeekly").classList.toggle("active", !dashActive);
+  $("tabBtnDash").classList.toggle("active", dashActive);
+  if (dashActive) loadDashboard();
+}
+
+async function loadDashboard() {
+  const token = ++dashToken;
+  // 고른 주를 끝으로 최근 8주 (오래된 주 → 고른 주)
+  const weeks = Array.from({ length: DASH_WEEKS }, (_, i) => addDays(leaderWeek, -7 * (DASH_WEEKS - 1 - i)));
+  try {
+    // reports는 where week in [8주] 한 번으로. (제출된 보고만 읽을 수 있도록 규칙이 요구해서 status 조건을 함께 건다)
+    const [reportSnap, memberSnap] = await Promise.all([
+      getDocs(query(collection(db, "reports"), where("week", "in", weeks), where("status", "==", "submitted"))),
+      getDocs(collection(db, "members"))
+    ]);
+    if (token !== dashToken) return;
+
+    // 제출 여부는 members 명단의 이메일로 판단 (이름 아님)
+    const members = memberSnap.docs
+      .map((d) => ({ email: d.id.toLowerCase(), name: d.data().name || d.id }))
+      .sort(byName);
+    const memberEmails = new Set(members.map((m) => m.email));
+    const submitted = new Map(weeks.map((w) => [w, new Set()]));
+    const issues = new Map(weeks.map((w) => [w, 0]));
+    for (const d of reportSnap.docs) {
+      const r = d.data();
+      const email = String(r.email || "").toLowerCase();
+      if (!memberEmails.has(email) || !submitted.has(r.week)) continue;
+      submitted.get(r.week).add(email);
+      if (String(r.issue || "").trim()) issues.set(r.week, issues.get(r.week) + 1);
+    }
+    renderDashboard(weeks, members, submitted, issues);
+  } catch (err) {
+    console.error(err);
+    if (token === dashToken) showToast("대시보드를 불러오지 못했어요", true);
+  }
+}
+
+function renderDashboard(weeks, members, submitted, issues) {
+  const total = members.length;
+  const rates = weeks.map((w) => (total ? submitted.get(w).size / total : null));
+  const last = weeks.length - 1;
+  const cur = weeks[last];
+  const prev = weeks[last - 1];
+
+  // 같은 이름이 둘 이상이면 이름 옆에 이메일
+  const nameCount = new Map();
+  for (const m of members) nameCount.set(m.name, (nameCount.get(m.name) || 0) + 1);
+  const label = (m) => (nameCount.get(m.name) > 1 ? `${m.name} (${m.email})` : m.name);
+
+  // 카드 1: 고른 주 제출률
+  if (total === 0) {
+    $("dRate").textContent = "-";
+    $("dRateSub").textContent = "등록된 명단이 없어요";
+  } else {
+    $("dRate").textContent = `${pct(rates[last])}%`;
+    $("dRateSub").textContent =
+      `${submitted.get(cur).size}/${total}명 · 지난주 대비 ${signed(pct(rates[last]) - pct(rates[last - 1]), "%p")}`;
+  }
+  // 카드 2: 8주 평균
+  if (total === 0) {
+    $("dAvg").textContent = "-";
+    $("dAvgSub").textContent = "";
+  } else {
+    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    $("dAvg").textContent = `${pct(avg)}%`;
+    $("dAvgSub").textContent = `${shortWeek(weeks[0])} ~ ${shortWeek(cur)} (${DASH_WEEKS}주)`;
+  }
+  // 카드 3: 이슈·요청 건수
+  $("dIssue").textContent = `${issues.get(cur)}건`;
+  $("dIssueSub").textContent = `지난주 대비 ${signed(issues.get(cur) - issues.get(prev), "건")}`;
+  // 카드 4: 최근 2주 연속 미제출
+  const streak = members.filter((m) => !submitted.get(cur).has(m.email) && !submitted.get(prev).has(m.email));
+  $("dMiss2").textContent = `${streak.length}명`;
+  $("dMiss2Names").textContent = streak.length ? streak.map(label).join(", ") : "없어요";
+  const streakSet = new Set(streak.map((m) => m.email));
+
+  // 막대그래프 (CSS로만)
+  const makeBars = (box, values, maxValue, textOf, classOf) => {
+    box.replaceChildren(...weeks.map((w, i) => {
+      const col = document.createElement("div");
+      col.className = "bar-col" + (i === last ? " sel" : "");
+      const val = document.createElement("div");
+      val.className = "bar-val";
+      val.textContent = values[i] === null ? "-" : textOf(values[i]);
+      const area = document.createElement("div");
+      area.className = "bar-area";
+      const bar = document.createElement("div");
+      bar.className = "bar " + classOf(values[i]) + (i === last ? " sel" : "");
+      bar.style.height = `${maxValue > 0 && values[i] ? Math.min(100, (values[i] / maxValue) * 100) : 0}%`;
+      area.append(bar);
+      const lab = document.createElement("div");
+      lab.className = "bar-label";
+      lab.textContent = shortWeek(w);
+      col.append(val, area, lab);
+      return col;
+    }));
+  };
+  makeBars($("barsRate"), rates, 1, (r) => `${pct(r)}%`, (r) => (r !== null && r < LOW_RATE ? "low" : ""));
+  const issueCounts = weeks.map((w) => issues.get(w));
+  makeBars($("barsIssue"), issueCounts, Math.max(1, ...issueCounts), (n) => String(n), () => "issue");
+
+  // 사람별 8주 제출 현황표
+  const head = document.createElement("tr");
+  const thName = document.createElement("th");
+  thName.textContent = "이름";
+  head.append(thName);
+  weeks.forEach((w, i) => {
+    const th = document.createElement("th");
+    th.className = "dot" + (i === last ? " sel-week" : "");
+    th.textContent = shortWeek(w);
+    head.append(th);
+  });
+  const thRate = document.createElement("th");
+  thRate.className = "dot";
+  thRate.textContent = "제출률";
+  head.append(thRate);
+  $("dHead").replaceChildren(head);
+
+  const rows = members.map((m) => {
+    const tr = document.createElement("tr");
+    if (streakSet.has(m.email)) tr.className = "streak";
+    const tdName = document.createElement("td");
+    tdName.textContent = m.name;
+    if (nameCount.get(m.name) > 1) {
+      const em = document.createElement("span");
+      em.className = "email";
+      em.textContent = m.email;
+      tdName.append(em);
+    }
+    tr.append(tdName);
+    let count = 0;
+    for (const w of weeks) {
+      const yes = submitted.get(w).has(m.email);
+      if (yes) count++;
+      const td = document.createElement("td");
+      td.className = "dot " + (yes ? "yes" : "no");
+      td.textContent = yes ? "●" : "○";
+      td.title = yes ? "제출" : "미제출";
+      tr.append(td);
+    }
+    const tdRate = document.createElement("td");
+    tdRate.className = "dot";
+    tdRate.textContent = `${pct(count / weeks.length)}%`;
+    tr.append(tdRate);
+    return tr;
+  });
+  if (rows.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = weeks.length + 2;
+    td.textContent = "등록된 명단이 없어요";
+    tr.append(td);
+    rows.push(tr);
+  }
+  $("dRows").replaceChildren(...rows);
+}
+
 /* ---- 한 번에 합치기 / 복사 / CSV ---- */
 // 줄바꿈이 있는 글은 둘째 줄부터 들여써서 항목이 구분되게 한다
 const indentLines = (text) => (text.trim() ? text.trim().split(/\r?\n/).join("\n    ") : "-");
@@ -530,6 +709,8 @@ function downloadCsv() {
 }
 
 if (page === "leader") {
+  $("tabBtnWeekly").addEventListener("click", () => setDashTab("weekly"));
+  $("tabBtnDash").addEventListener("click", () => setDashTab("dash"));
   $("combineBtn").addEventListener("click", () => {
     if (showCombined() !== null) showToast("합친 글을 만들었어요");
   });
