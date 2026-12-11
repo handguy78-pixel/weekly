@@ -45,6 +45,44 @@ if (isInApp) {
   }
 }
 
+/* ---------- 확인 창 (브라우저 기본 창 대신 화면 안에서 묻는다) ---------- */
+function askConfirm(message, okText = "확인") {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    const box = document.createElement("div");
+    box.className = "modal";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    const text = document.createElement("p");
+    text.textContent = message;
+    const row = document.createElement("div");
+    row.className = "modal-btns";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "취소";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "primary";
+    ok.textContent = okText;
+    const finish = (answer) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(answer);
+    };
+    const onKey = (e) => { if (e.key === "Escape") finish(false); };
+    cancel.addEventListener("click", () => finish(false));
+    ok.addEventListener("click", () => finish(true));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(false); });
+    document.addEventListener("keydown", onKey);
+    row.append(cancel, ok);
+    box.append(text, row);
+    overlay.append(box);
+    document.body.append(overlay);
+    cancel.focus();
+  });
+}
+
 /* ---------- 화면 전환 ---------- */
 function showView(name) {
   for (const id of ["viewLogin", "viewDenied", "viewJoin", "viewSent", "viewApp"]) {
@@ -294,7 +332,7 @@ async function refreshList() {
 }
 
 async function deleteReport(w) {
-  if (!confirm(`${w} 주 보고를 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+  if (!(await askConfirm(`${w} 주 보고를 삭제할까요?\n삭제하면 되돌릴 수 없어요.`, "삭제"))) return;
   try {
     await deleteDoc(doc(db, "reports", `${me.uid}_${w}`));
     showToast("삭제했어요");
@@ -325,7 +363,7 @@ async function saveReport(status) {
     return;
   }
   if (status === "draft" && statusNow() === "submitted" &&
-      !confirm("이미 제출한 보고예요.\n임시저장하면 팀장 화면에서 사라져요. 계속할까요?")) return;
+      !(await askConfirm("이미 제출한 보고예요.\n임시저장하면 팀장 화면에서 사라져요. 계속할까요?", "임시저장"))) return;
   const btns = [$("draftBtn"), $("saveBtn")];
   btns.forEach((b) => (b.disabled = true));
   try {
@@ -376,7 +414,7 @@ async function loadLastPlan() {
       return;
     }
     const done = $("doneInput");
-    if (done.value.trim() && !confirm("지난주 실적 칸에 이미 쓴 글이 있어요.\n불러온 계획으로 바꿀까요?")) return;
+    if (done.value.trim() && !(await askConfirm("지난주 실적 칸에 이미 쓴 글이 있어요.\n불러온 계획으로 바꿀까요?", "바꾸기"))) return;
     done.value = plan;
     $("draftNote").hidden = false;
     showToast("지난주 계획을 불러왔어요");
@@ -603,7 +641,7 @@ async function approveRequest(r, nameInput, btns) {
 
 // 거절: 확인 창 뒤 신청 문서만 지운다
 async function rejectRequest(r, btns) {
-  if (!confirm(`${r.name} (${r.email}) 님의 가입 신청을 거절할까요?`)) return;
+  if (!(await askConfirm(`${r.name} (${r.email}) 님의 가입 신청을 거절할까요?`, "거절"))) return;
   btns.forEach((b) => (b.disabled = true));
   try {
     await deleteDoc(doc(db, "joinRequests", r.email));
