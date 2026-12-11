@@ -3,7 +3,7 @@ import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc,
+  getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, writeBatch,
   collection, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -47,7 +47,10 @@ if (isInApp) {
 
 /* ---------- 화면 전환 ---------- */
 function showView(name) {
-  for (const id of ["viewLogin", "viewDenied", "viewApp"]) $(id).hidden = id !== name;
+  for (const id of ["viewLogin", "viewDenied", "viewJoin", "viewSent", "viewApp"]) {
+    const el = $(id);
+    if (el) el.hidden = id !== name;
+  }
 }
 
 /* ---------- 로그인 / 로그아웃 ---------- */
@@ -83,14 +86,87 @@ async function handleMember(user) {
   ]);
   $("adminBar").hidden = !isAdmin;
   if (!memberSnap.exists()) {
-    $("deniedEmail").textContent = email;
-    showView("viewDenied");
+    await showJoinFlow(user, email);
     return;
   }
   const name = memberSnap.data().name || email;
   $("userLabel").textContent = `${name} 님 (${email})`;
   showView("viewApp");
   startReports(user, email, name);
+}
+
+/* ---------- 가입 신청 (명단에 없는 사람) ---------- */
+let stopWatching = null;
+
+function unwatchMember() {
+  if (stopWatching) {
+    stopWatching();
+    stopWatching = null;
+  }
+}
+
+async function showJoinFlow(user, email) {
+  $("joinEmail").textContent = email;
+  const requested = (await getDoc(doc(db, "joinRequests", email))).exists();
+  if (requested) {
+    showView("viewSent");
+  } else {
+    $("joinName").value = (user.displayName || "").trim().slice(0, 20); // Google 이름을 미리 채운다
+    showView("viewJoin");
+  }
+  // 명단(members)에 내 문서가 생기면(승인되면) 새로고침해서 작성 화면으로
+  unwatchMember();
+  stopWatching = onSnapshot(
+    doc(db, "members", email),
+    (snap) => { if (snap.exists()) location.reload(); },
+    (err) => console.error(err)
+  );
+}
+
+async function sendJoinRequest() {
+  const user = auth.currentUser;
+  const name = $("joinName").value.trim();
+  if (!user) return;
+  if (name.length < 1 || name.length > 20) {
+    showToast("이름은 1~20자로 적어 주세요", true);
+    return;
+  }
+  const email = user.email.toLowerCase();
+  const btn = $("joinBtn");
+  btn.disabled = true;
+  try {
+    await setDoc(doc(db, "joinRequests", email), {
+      email,
+      name,
+      uid: user.uid,
+      requestedAt: serverTimestamp()
+    });
+    showToast("가입 신청을 보냈어요");
+    showView("viewSent");
+  } catch (err) {
+    console.error(err);
+    showToast("가입 신청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요", true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function cancelJoinRequest() {
+  const user = auth.currentUser;
+  if (!user) return;
+  try {
+    await deleteDoc(doc(db, "joinRequests", user.email.toLowerCase()));
+    showToast("신청을 취소했어요");
+    await showJoinFlow(user, user.email.toLowerCase());
+  } catch (err) {
+    console.error(err);
+    showToast("신청을 취소하지 못했어요", true);
+  }
+}
+
+if (page === "member") {
+  $("joinBtn").addEventListener("click", sendJoinRequest);
+  $("cancelJoinBtn").addEventListener("click", cancelJoinRequest);
 }
 
 /* ---------- 주차 계산 (내 컴퓨터의 연·월·일 기준) ---------- */
@@ -328,11 +404,15 @@ function defaultLeaderWeek() {
 
 function startLeader() {
   leaderActive = true;
+  loadJoinRequests();
   setLeaderWeek(defaultLeaderWeek());
 }
 
 function clearLeader() {
   leaderActive = false;
+  joinToken++;
+  $("joinCard").hidden = true;
+  $("joinRows").replaceChildren();
   dashToken++;
   $("dRows").replaceChildren();
   $("barsRate").replaceChildren();
@@ -448,6 +528,92 @@ function renderLeader(reports, missing) {
   $("numIssue").textContent = String(withIssue.length);
   $("missNames").textContent = missing.map(label).join(", ");
   $("issueNames").textContent = withIssue.map(label).join(", ");
+}
+
+/* ---------- 팀원 가입 신청 (팀장이 승인·거절) ---------- */
+let joinToken = 0;
+
+async function loadJoinRequests() {
+  const token = ++joinToken;
+  try {
+    const snap = await getDocs(collection(db, "joinRequests"));
+    if (token !== joinToken) return;
+    const reqs = snap.docs
+      .map((d) => ({ email: d.id.toLowerCase(), name: d.data().name || "", at: d.data().requestedAt?.toDate?.() || null }))
+      .sort((a, b) => (a.at?.getTime() || 0) - (b.at?.getTime() || 0));
+    renderJoinRequests(reqs);
+  } catch (err) {
+    console.error(err);
+    if (token === joinToken) showToast("가입 신청을 불러오지 못했어요", true);
+  }
+}
+
+function renderJoinRequests(reqs) {
+  $("joinCard").hidden = reqs.length === 0; // 신청이 없으면 숨긴다
+  $("joinTitle").textContent = `팀원 가입 신청 ${reqs.length}건`;
+  $("joinRows").replaceChildren(...reqs.map((r) => {
+    const row = document.createElement("div");
+    row.className = "join-row";
+    const nameInput = document.createElement("input"); // 승인 전에 이름을 고칠 수 있다
+    nameInput.type = "text";
+    nameInput.maxLength = 20;
+    nameInput.value = r.name;
+    const email = document.createElement("span");
+    email.className = "jr-email";
+    email.textContent = r.email;
+    const time = document.createElement("span");
+    time.className = "jr-time";
+    time.textContent = r.at ? r.at.toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" }) : "";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "primary";
+    ok.textContent = "승인";
+    const no = document.createElement("button");
+    no.type = "button";
+    no.className = "danger";
+    no.textContent = "거절";
+    ok.addEventListener("click", () => approveRequest(r, nameInput, [ok, no]));
+    no.addEventListener("click", () => rejectRequest(r, [ok, no]));
+    row.append(nameInput, email, time, ok, no);
+    return row;
+  }));
+}
+
+// 승인: members/{이메일}에 name 한 칸을 만들고 신청 문서를 지운다 (한 번에)
+async function approveRequest(r, nameInput, btns) {
+  const name = nameInput.value.trim();
+  if (name.length < 1 || name.length > 20) {
+    showToast("이름은 1~20자로 적어 주세요", true);
+    return;
+  }
+  btns.forEach((b) => (b.disabled = true));
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "members", r.email), { name });
+    batch.delete(doc(db, "joinRequests", r.email));
+    await batch.commit();
+    showToast(`${name} 님을 승인했어요`);
+    await Promise.all([loadJoinRequests(), loadLeaderTable(), dashActive ? loadDashboard() : null]);
+  } catch (err) {
+    console.error(err);
+    showToast("승인하지 못했어요. 이미 명단에 있는 이메일인지 확인해 주세요", true);
+    btns.forEach((b) => (b.disabled = false));
+  }
+}
+
+// 거절: 확인 창 뒤 신청 문서만 지운다
+async function rejectRequest(r, btns) {
+  if (!confirm(`${r.name} (${r.email}) 님의 가입 신청을 거절할까요?`)) return;
+  btns.forEach((b) => (b.disabled = true));
+  try {
+    await deleteDoc(doc(db, "joinRequests", r.email));
+    showToast("가입 신청을 거절했어요");
+    await loadJoinRequests();
+  } catch (err) {
+    console.error(err);
+    showToast("거절하지 못했어요", true);
+    btns.forEach((b) => (b.disabled = false));
+  }
 }
 
 /* ---------- 대시보드 탭 (읽기 전용, 새로 저장하는 데이터 없음) ---------- */
@@ -764,7 +930,10 @@ if (copyBtn) {
 onAuthStateChanged(auth, async (user) => {
   const adminBar = $("adminBar");
   if (adminBar) adminBar.hidden = true;
-  if (page === "member") clearReports();
+  if (page === "member") {
+    unwatchMember();
+    clearReports();
+  }
   if (page === "leader") clearLeader();
   if (!user) {
     $("userLabel").textContent = "";

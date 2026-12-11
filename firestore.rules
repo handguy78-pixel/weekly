@@ -31,11 +31,40 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // 팀원 명단: 내 이메일 문서(팀장은 전체)만 읽을 수 있다. 쓰기는 콘솔에서만.
+    // 이름 검사: 글자이고 1~20자
+    function validName(n) {
+      return n is string && n.size() >= 1 && n.size() <= 20;
+    }
+
+    // 팀원 명단: 내 이메일 문서(팀장은 전체)만 읽을 수 있다.
+    // 새로 만들기는 팀장만(가입 신청 승인), 고치기·지우기는 아무도 못 한다(콘솔에서만).
     match /members/{email} {
       allow read: if isAdmin()
         || (isSignedIn() && request.auth.token.email_verified == true && myEmail() == email);
-      allow write: if false;
+      allow create: if isAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['name'])
+        && validName(request.resource.data.name);
+      allow update, delete: if false;
+    }
+
+    // 가입 신청: 명단에 없는 사람이 자기 이메일로만 신청한다. 팀장은 읽고 승인/거절(삭제)한다.
+    match /joinRequests/{email} {
+      function validRequest() {
+        let d = request.resource.data;
+        return request.auth.token.email_verified == true
+          && myEmail() == email
+          && d.keys().hasOnly(['email', 'name', 'uid', 'requestedAt'])
+          && d.email == email
+          && d.uid == request.auth.uid
+          && validName(d.name)
+          && d.requestedAt == request.time
+          && !exists(/databases/$(database)/documents/members/$(email));
+      }
+
+      allow create, update: if isSignedIn() && validRequest();
+      allow read, delete: if isAdmin()
+        || (isSignedIn() && myEmail() == email);
     }
 
     // 주간보고: 문서 ID는 {내 uid}_{주차}. 내 것만 쓰고 고치고 지운다. 팀장은 제출된 것만 읽기.
